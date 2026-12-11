@@ -2,6 +2,13 @@
  "id": "v3",
  "label": "MYMet 2.0, science-confirmed IDs",
  "date": "2026-11-18",
+ "notes": [
+  "Same structure as v2, rebuilt from the updated MYMet2.0_associations.csv where every biomarker has a confirmed MYCO ID.",
+  "3-Hydroxybutyric acid now uses beta-Hydroxybutyric acid (M00000618), so older lab files score it again.",
+  "N6-Acetyl-Lysine uses M00000892 (the combined N1 + N6 measure) until the database has an N6-only ID.",
+  "Glutathione peroxidase 1 and 2 are replaced by Glutathione peroxidase 3, and Leucine-rich alpha-2-glycoprotein 2 by Leucine-rich alpha-2-glycoprotein 1.",
+  "Cancer associations are the same as v1 and v2."
+ ],
  "systems": [
   {
    "id": "bfvh",

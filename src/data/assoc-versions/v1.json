@@ -2,6 +2,11 @@
  "id": "v1",
  "label": "MYMet 1.x (before Panel A + B)",
  "date": "2026-08-31",
+ "notes": [
+  "The associations in use before MYMet 2.0: 7 health systems, 12 diseases and 8 Cancer Processes.",
+  "Each disease scored every biomarker in the health areas it was linked to, in both directions.",
+  "Cancer associations follow the July 2026 cancer_map.csv update, which added 6 biomarkers and changed the direction on about 22."
+ ],
  "systems": [
   {
    "id": "bfvh",

@@ -2,6 +2,13 @@
  "id": "v2",
  "label": "MYMet 2.0 (Panel A + B)",
  "date": "2026-11-13",
+ "notes": [
+  "Health systems and diseases rebuilt from the science team's MYMet2.0_associations.csv (Panel A + B): 349 biomarkers across 30 health areas.",
+  "Health areas were reorganised, for example Amino Acids Breakdown, Protein Turnover and Genetic Material Recycling.",
+  "Diseases score only the biomarkers associated with each one, each with its own high, low or both direction.",
+  "10 diseases instead of 12: Atherosclerosis merged into Cardiovascular Disease and NAFLD into Liver Disease. COPD became Pulmonary Disease and Chronic Kidney Disease became Kidney Disease.",
+  "Cancer associations are the same as v1."
+ ],
  "systems": [
   {
    "id": "bfvh",

@@ -13,7 +13,7 @@ An internal tool for scientists to score and explore client biomarker lab data a
 
 ## Version Compare
 
-A separate page at [/scoring-workbench/compare/](https://windyzn.github.io/scoring-workbench/compare/), built from this repo with the same scoring engine. It scores one cohort under several named versions (client file, association version, weights) and shows what changed against a baseline: scores are grouped into big changes, small changes and no change, with the share of clients moving to a worse or better tier for each.
+A separate page at [/scoring-workbench/compare/](https://windyzn.github.io/scoring-workbench/compare/), built from this repo with the same scoring engine. It scores one cohort under several named versions (client file, association version, weights) and shows what changed against a baseline: scores are grouped into big changes, small changes and no change, with the share of clients moving to a worse or better tier for each. Each association version carries short notes on what changed, and the page lists the exact association differences (systems, health areas, biomarkers and directions, matched by MYCO ID) between each version and the baseline.
 
 ## Tech stack
 
