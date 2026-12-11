@@ -78,7 +78,7 @@ def clean(s):
 
 def spelling_key(n):
     """Case/punctuation-insensitive key; keeps % and # so "Basophils" != "Basophils%".
-    Must match markerKey() in src/App.jsx."""
+    Must match markerKey() in src/scoring.js."""
     return re.sub(r"[^a-z0-9%#]", "", n.lower())
 
 
@@ -264,7 +264,7 @@ def render_markers(names, spellings):
            "export const MARKER_NAMES = {"]
     out += [f"    {js_str(i)}: {js_str(n)}," for i, n in sorted(names.items())]
     out += ["};", "",
-            "// Spelling key (lowercase, only a-z 0-9 % #; see markerKey in App.jsx) -> MYCO ID.",
+            "// Spelling key (lowercase, only a-z 0-9 % #; see markerKey in src/scoring.js) -> MYCO ID.",
             "export const MARKER_IDS = {"]
     out += [f"    {js_str(k)}: {js_str(i)}," for k, i in sorted(spellings.items())]
     out.append("};")

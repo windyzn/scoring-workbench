@@ -9,12 +9,13 @@ An internal tool for scientists to score and explore client biomarker lab data a
 - Aggregates scores up through processes and health systems
 - Lets scientists apply manual weights per biomarker or process, conditional on colour (red/yellow) and direction (high/low)
 - Supports multiple scoring profiles for side-by-side comparison
+- Version Compare: scores one cohort under several named versions (client file, association version, weight profile) and compares tier distributions and tier flips against a baseline
 - Exports non-default weight configurations as CSV
 
 ## Tech stack
 
 - React 18 + Vite
-- Single-file SPA (`src/App.jsx`) — no backend, no database
+- SPA with no backend or database: `src/App.jsx` (app shell and views), `src/VersionCompare.jsx`, `src/scoring.js` (scoring engine)
 - Deployed via GitHub Actions → GitHub Pages
 
 ## Local development

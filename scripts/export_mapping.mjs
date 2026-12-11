@@ -1,4 +1,5 @@
-// Dump the association constants (src/data/associations.js + src/App.jsx) to JSON (same shape as the
+// Dump the association constants (src/data/associations.js, src/data/cancer.js, src/scoring.js,
+// src/App.jsx) to JSON (same shape as the
 // my-biomarker-scoring skill's references/mapping_data.json and the JSON block in
 // molecular_you_scoring_prompt.md §12). Evaluates the literal source of each constant
 // rather than parsing it by hand, so the output is exactly what the app scores with.
@@ -7,12 +8,13 @@
 import { readFileSync } from "node:fs";
 import { MARKER_NAMES, MARKER_IDS } from "../src/data/markers.js";
 
-const app = ["../src/data/associations.js", "../src/App.jsx"]
+// cancer.js comes before App.jsx so CANCER_SYSTEMS resolves to the literal, not App.jsx's mapped copy.
+const app = ["../src/data/associations.js", "../src/data/cancer.js", "../src/scoring.js", "../src/App.jsx"]
     .map(f => readFileSync(new URL(f, import.meta.url), "utf8")).join("\n");
 
 function constSource(name) {
     const start = app.indexOf(`const ${name} = `);
-    if (start < 0) throw new Error(`const ${name} not found in App.jsx`);
+    if (start < 0) throw new Error(`const ${name} not found in the source files`);
     let i = app.indexOf("=", start) + 1;
     while (/\s/.test(app[i])) i++;
     const open = app[i], close = open === "[" ? "]" : "}";
@@ -30,7 +32,7 @@ function constSource(name) {
 const C = new Proxy({}, { get: (_, k) => String(k) }); // colour tokens aren't part of the mapping
 const evalConst = name => Function("C", `return (${constSource(name)});`)(C);
 
-// Same as markerKey / dbMarkerName in App.jsx: the app shows and scores every association under
+// Same as markerKey / dbMarkerName in src/scoring.js: the app shows and scores every association under
 // the database name for its MYCO ID (CANCER_SYSTEMS is written with older names in source).
 const markerKey = n => (n ?? "").toLowerCase().replace(/[^a-z0-9%#]/g, "");
 const dbName = n => MARKER_NAMES[MARKER_IDS[markerKey(n)]] ?? n;
