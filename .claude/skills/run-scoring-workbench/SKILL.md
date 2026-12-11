@@ -3,8 +3,9 @@ name: run-scoring-workbench
 description: Build, run, and drive the scoring-workbench Vite/React SPA. Use when asked to start scoring-workbench, run its dev server, build it, take a screenshot of its UI, or interact with the running app (click a button, open a modal, verify a UI change actually renders).
 ---
 
-Scoring-workbench is a single-file React 18 + Vite SPA (no backend, no
-database — `src/App.jsx` is the whole app). It's served at the base
+Scoring-workbench is a React 18 + Vite SPA (no backend, no database —
+`src/App.jsx` holds most of the UI, `src/VersionCompare.jsx` the Version
+Compare view, `src/scoring.js` the scoring engine). It's served at the base
 path `/scoring-workbench/`, not `/`. Drive it via the Playwright REPL
 at `.claude/skills/run-scoring-workbench/driver.mjs`, wrapped in tmux.
 

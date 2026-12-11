@@ -1,0 +1,1929 @@
+{
+ "id": "v1",
+ "label": "MYMet 1.x (before Panel A + B)",
+ "date": "2026-08-31",
+ "systems": [
+  {
+   "id": "bfvh",
+   "name": "Blood Flow & Vessel Health",
+   "processes": {
+    "Blood Clotting Control": [
+     "Alpha-2-antiplasmin",
+     "Antithrombin-III",
+     "Beta-2-glycoprotein 1",
+     "Carboxypeptidase B2",
+     "Heparin cofactor 2",
+     "Histidine-rich glycoprotein",
+     "Kininogen-1"
+    ],
+    "Blood Vessel Lining Health": [
+     "Asymmetric dimethylarginine",
+     "Cadherin-5",
+     "Kallistatin"
+    ],
+    "Cell Membrane Lipids": [
+     "Hydroxysphingomyelin C14:1",
+     "Sphingomyelin C16:0",
+     "Sphingomyelin C20:2"
+    ],
+    "Circulation Support": [
+     "Angiotensinogen",
+     "Phosphatidylinositol-glycan-specific phospholipase D",
+     "Plasma serine protease inhibitor",
+     "Tetranectin"
+    ],
+    "Fat & Cholesterol Transport": [
+     "Apolipoprotein A-I",
+     "Apolipoprotein A-II",
+     "Apolipoprotein A-IV",
+     "Apolipoprotein B-100",
+     "Apolipoprotein C-I",
+     "Apolipoprotein C-II",
+     "Apolipoprotein C-III",
+     "Apolipoprotein C-IV",
+     "Apolipoprotein D",
+     "Apolipoprotein E",
+     "Apolipoprotein L1",
+     "Apolipoprotein M",
+     "Phospholipid transfer protein",
+     "Zinc-alpha-2-glycoprotein"
+    ],
+    "Kidney Filtration": [
+     "Beta-2-microglobulin",
+     "Creatinine",
+     "Cystatin-C",
+     "Uric acid"
+    ],
+    "Oxygen Transport": [
+     "Carbonic anhydrase 1",
+     "Hemoglobin subunit alpha 1"
+    ],
+    "Vitamin & Mineral Transport": [
+     "Afamin",
+     "Retinol-binding protein 4",
+     "Serotransferrin",
+     "Serum albumin",
+     "Transthyretin",
+     "Vitamin D-binding protein"
+    ]
+   },
+   "group": "health"
+  },
+  {
+   "id": "cdd",
+   "name": "Cell Defence & Detox",
+   "processes": {
+    "Blood Cleaning & Recycling": [
+     "Glutathione peroxidase 3",
+     "Haptoglobin",
+     "Hemopexin",
+     "Peroxiredoxin-2"
+    ],
+    "Cell Protection & Detox": [
+     "Beta-Ala-His dipeptidase",
+     "Ceruloplasmin",
+     "Cholinesterase",
+     "Methionine-Sulfoxide",
+     "Nitro-Tyrosine",
+     "Serum paraoxonase/arylesterase 1"
+    ],
+    "Dietary & Environmental Exposures": [
+     "Cotinine",
+     "Proline-Betaine"
+    ],
+    "Enzyme Control": [
+     "Alpha-1-antichymotrypsin",
+     "Alpha-1-antitrypsin",
+     "Carboxypeptidase N catalytic chain",
+     "Carboxypeptidase N subunit 2",
+     "Inter-alpha-trypsin inhibitor heavy chain H1",
+     "Inter-alpha-trypsin inhibitor heavy chain H2",
+     "Inter-alpha-trypsin inhibitor heavy chain H4",
+     "Protein AMBP"
+    ]
+   },
+   "group": "health"
+  },
+  {
+   "id": "dgh",
+   "name": "Digestion & Gut Health",
+   "processes": {
+    "Digestive Enzymes": [
+     "Biotinidase",
+     "Xaa-Pro dipeptidase"
+    ],
+    "Gut Bacteria Activity": [
+     "Benzoic acid",
+     "Hippuric acid",
+     "Hydroxyphenylacetic acid",
+     "Indole acetic acid",
+     "Para-hydroxyhippuric acid",
+     "Trigonelline",
+     "Trimethylamine N-oxide"
+    ],
+    "Gut Lining Health": [
+     "Citrulline"
+    ],
+    "Short-Chain Fatty Acid Production": [
+     "Butyric acid",
+     "Isobutyric acid",
+     "Propionic acid"
+    ]
+   },
+   "group": "health"
+  },
+  {
+   "id": "em",
+   "name": "Energy & Metabolism",
+   "processes": {
+    "Amino Acid Pool": [
+     "Acetyl-Ornithine",
+     "Alpha-amino-N-butyric acid",
+     "alpha-Aminoadipic acid",
+     "Arginine",
+     "Asparagine",
+     "Beta-alanine",
+     "Carnosine",
+     "cis-OH-Proline",
+     "Glutamine",
+     "Histidine",
+     "Lysine",
+     "Methylhistidine",
+     "Ornithine",
+     "Taurine",
+     "trans-OH-Proline"
+    ],
+    "Amino Acids Used for Energy": [
+     "Creatine",
+     "Isoleucine",
+     "Leucine",
+     "Methionine",
+     "Phenylalanine",
+     "Proline",
+     "Serine",
+     "Threonine",
+     "Tyrosine",
+     "Valine"
+    ],
+    "Blood Sugar Control": [
+     "Adipocyte plasma membrane-associated protein",
+     "Alanine",
+     "Aspartic acid",
+     "Glucose",
+     "Glutamic acid"
+    ],
+    "Cell Growth and Renewal": [
+     "Diacetylspermine",
+     "Putrescine",
+     "Spermidine",
+     "Spermine"
+    ],
+    "DNA & Gene Regulation": [
+     "Betaine",
+     "Choline",
+     "Glycine",
+     "Sarcosine"
+    ],
+    "Fatty Acid Oxidation": [
+     "beta-Hydroxybutyric acid",
+     "Carnitine",
+     "Hexadecanoylcarnitine",
+     "Octadecadienylcarnitine",
+     "Octadecanoylcarnitine"
+    ],
+    "Methylation & B-Vitamin Status": [
+     "Homocysteine",
+     "Methylmalonic acid"
+    ],
+    "Mitochondrial Energy": [
+     "alpha-Ketoglutaric acid",
+     "Citric acid",
+     "Fumaric acid",
+     "Lactic acid",
+     "Pyruvic acid",
+     "Succinic acid"
+    ],
+    "Tryptophan Processing": [
+     "Kynurenine",
+     "Tryptophan"
+    ]
+   },
+   "group": "health"
+  },
+  {
+   "id": "hbf",
+   "name": "Hormone & Brain Function",
+   "processes": {
+    "Brain & Nerve Signals": [
+     "5-Hydroxyindole-3-acetic acid",
+     "DOPA",
+     "Gamma-aminobutyric acid",
+     "Histamine",
+     "Homovanillic acid",
+     "Phenylethylamine",
+     "Serotonin",
+     "Tyramine"
+    ],
+    "Hormone Balance": [
+     "Corticosteroid-binding globulin",
+     "Insulin-like growth factor-binding protein 2",
+     "Insulin-like growth factor-binding protein 3",
+     "Insulin-like growth factor-binding protein complex acid labile subunit",
+     "Pregnancy zone protein",
+     "Sex hormone-binding globulin",
+     "Thyroxine-binding globulin"
+    ]
+   },
+   "group": "health"
+  },
+  {
+   "id": "isi",
+   "name": "Immune System & Inflammation",
+   "processes": {
+    "Early Warning Response": [
+     "Alpha-1B-glycoprotein",
+     "Clusterin",
+     "Lipopolysaccharide-binding protein",
+     "Plasma protease C1 inhibitor"
+    ],
+    "Germ Detection": [
+     "Ficolin-2",
+     "Ficolin-3",
+     "Lysozyme C",
+     "Mannan-binding lectin serine protease 2",
+     "Mannose-binding protein C"
+    ],
+    "Immune Activation": [
+     "Complement C1q subcomponent subunit B",
+     "Complement C1r subcomponent",
+     "Complement C1r subcomponent-like protein",
+     "Complement C1s subcomponent",
+     "Complement C2",
+     "Complement C3",
+     "Complement C4-B",
+     "Complement C5",
+     "Complement component C6",
+     "Complement component C7",
+     "Complement component C8 alpha chain",
+     "Complement component C8 beta chain",
+     "Complement component C9",
+     "Complement factor B",
+     "Complement factor D",
+     "Probable G-protein coupled receptor 116"
+    ],
+    "Immune Cell Movement": [
+     "Endothelial protein C receptor",
+     "Plastin-2"
+    ],
+    "Immune Cell Recruitment": [
+     "Attractin",
+     "CD44 antigen",
+     "Galectin-3-binding protein",
+     "Intercellular adhesion molecule 1",
+     "L-selectin"
+    ],
+    "Immune System Regulation": [
+     "C4b-binding protein alpha chain",
+     "CD5 antigen-like",
+     "Complement factor H",
+     "Complement factor I",
+     "Ig mu chain C region",
+     "IgGFc-binding protein",
+     "Leucine-rich alpha-2-glycoprotein 1",
+     "Protein S100-A9"
+    ],
+    "Inflammation Response": [
+     "Alpha-1-acid glycoprotein 1",
+     "Alpha-2-macroglobulin",
+     "C-reactive protein",
+     "Serum amyloid A-1 protein",
+     "Serum amyloid A-4 protein",
+     "Serum amyloid P-component"
+    ]
+   },
+   "group": "health"
+  },
+  {
+   "id": "trh",
+   "name": "Tissue Repair & Healing",
+   "processes": {
+    "Clotting & Wound Healing": [
+     "Coagulation factor IX",
+     "Coagulation factor V",
+     "Coagulation factor X",
+     "Coagulation factor XI",
+     "Coagulation factor XII",
+     "Coagulation factor XIII A chain",
+     "Coagulation factor XIII B chain",
+     "Fibrinogen alpha chain",
+     "Fibrinogen beta chain",
+     "Fibrinogen gamma chain",
+     "Plasminogen",
+     "Protein Z-dependent protease inhibitor",
+     "Prothrombin",
+     "Thrombospondin-1",
+     "Vitamin K-dependent protein S",
+     "Vitamin K-dependent protein Z",
+     "Vitronectin",
+     "von Willebrand Factor"
+    ],
+    "Tissue & Joint Health": [
+     "Angiogenin",
+     "Cartilage acidic protein 1",
+     "Extracellular matrix protein 1",
+     "Fibronectin",
+     "Fibulin-1",
+     "Gelsolin",
+     "Lumican",
+     "Proteoglycan 4",
+     "Tenascin"
+    ],
+    "Tissue Support Proteins": [
+     "Alpha-2-HS-glycoprotein",
+     "Fetuin-B",
+     "Pigment epithelium-derived factor",
+     "Vasorin"
+    ]
+   },
+   "group": "health"
+  },
+  {
+   "id": "alzheimers_disease",
+   "name": "Alzheimer's Disease",
+   "processes": {
+    "Blood Vessel Lining Health": [
+     "Asymmetric dimethylarginine",
+     "Cadherin-5",
+     "Kallistatin"
+    ],
+    "Cell Protection & Detox": [
+     "Beta-Ala-His dipeptidase",
+     "Ceruloplasmin",
+     "Cholinesterase",
+     "Methionine-Sulfoxide",
+     "Nitro-Tyrosine",
+     "Serum paraoxonase/arylesterase 1"
+    ],
+    "Cell Growth and Renewal": [
+     "Diacetylspermine",
+     "Putrescine",
+     "Spermidine",
+     "Spermine"
+    ],
+    "DNA & Gene Regulation": [
+     "Betaine",
+     "Choline",
+     "Glycine",
+     "Sarcosine"
+    ],
+    "Methylation & B-Vitamin Status": [
+     "Homocysteine",
+     "Methylmalonic acid"
+    ],
+    "Mitochondrial Energy": [
+     "alpha-Ketoglutaric acid",
+     "Citric acid",
+     "Fumaric acid",
+     "Lactic acid",
+     "Pyruvic acid",
+     "Succinic acid"
+    ],
+    "Tryptophan Processing": [
+     "Kynurenine",
+     "Tryptophan"
+    ],
+    "Brain & Nerve Signals": [
+     "5-Hydroxyindole-3-acetic acid",
+     "DOPA",
+     "Gamma-aminobutyric acid",
+     "Histamine",
+     "Homovanillic acid",
+     "Phenylethylamine",
+     "Serotonin",
+     "Tyramine"
+    ],
+    "Immune Activation": [
+     "Complement C1q subcomponent subunit B",
+     "Complement C1r subcomponent",
+     "Complement C1r subcomponent-like protein",
+     "Complement C1s subcomponent",
+     "Complement C2",
+     "Complement C3",
+     "Complement C4-B",
+     "Complement C5",
+     "Complement component C6",
+     "Complement component C7",
+     "Complement component C8 alpha chain",
+     "Complement component C8 beta chain",
+     "Complement component C9",
+     "Complement factor B",
+     "Complement factor D",
+     "Probable G-protein coupled receptor 116"
+    ],
+    "Immune System Regulation": [
+     "C4b-binding protein alpha chain",
+     "CD5 antigen-like",
+     "Complement factor H",
+     "Complement factor I",
+     "Ig mu chain C region",
+     "IgGFc-binding protein",
+     "Leucine-rich alpha-2-glycoprotein 1",
+     "Protein S100-A9"
+    ],
+    "Inflammation Response": [
+     "Alpha-1-acid glycoprotein 1",
+     "Alpha-2-macroglobulin",
+     "C-reactive protein",
+     "Serum amyloid A-1 protein",
+     "Serum amyloid A-4 protein",
+     "Serum amyloid P-component"
+    ]
+   },
+   "group": "disease"
+  },
+  {
+   "id": "atherosclerosis",
+   "name": "Atherosclerosis",
+   "processes": {
+    "Blood Clotting Control": [
+     "Alpha-2-antiplasmin",
+     "Antithrombin-III",
+     "Beta-2-glycoprotein 1",
+     "Carboxypeptidase B2",
+     "Heparin cofactor 2",
+     "Histidine-rich glycoprotein",
+     "Kininogen-1"
+    ],
+    "Blood Vessel Lining Health": [
+     "Asymmetric dimethylarginine",
+     "Cadherin-5",
+     "Kallistatin"
+    ],
+    "Cell Membrane Lipids": [
+     "Hydroxysphingomyelin C14:1",
+     "Sphingomyelin C16:0",
+     "Sphingomyelin C20:2"
+    ],
+    "Circulation Support": [
+     "Angiotensinogen",
+     "Phosphatidylinositol-glycan-specific phospholipase D",
+     "Plasma serine protease inhibitor",
+     "Tetranectin"
+    ],
+    "Fat & Cholesterol Transport": [
+     "Apolipoprotein A-I",
+     "Apolipoprotein A-II",
+     "Apolipoprotein A-IV",
+     "Apolipoprotein B-100",
+     "Apolipoprotein C-I",
+     "Apolipoprotein C-II",
+     "Apolipoprotein C-III",
+     "Apolipoprotein C-IV",
+     "Apolipoprotein D",
+     "Apolipoprotein E",
+     "Apolipoprotein L1",
+     "Apolipoprotein M",
+     "Phospholipid transfer protein",
+     "Zinc-alpha-2-glycoprotein"
+    ],
+    "Cell Protection & Detox": [
+     "Beta-Ala-His dipeptidase",
+     "Ceruloplasmin",
+     "Cholinesterase",
+     "Methionine-Sulfoxide",
+     "Nitro-Tyrosine",
+     "Serum paraoxonase/arylesterase 1"
+    ],
+    "Fatty Acid Oxidation": [
+     "beta-Hydroxybutyric acid",
+     "Carnitine",
+     "Hexadecanoylcarnitine",
+     "Octadecadienylcarnitine",
+     "Octadecanoylcarnitine"
+    ],
+    "Immune Activation": [
+     "Complement C1q subcomponent subunit B",
+     "Complement C1r subcomponent",
+     "Complement C1r subcomponent-like protein",
+     "Complement C1s subcomponent",
+     "Complement C2",
+     "Complement C3",
+     "Complement C4-B",
+     "Complement C5",
+     "Complement component C6",
+     "Complement component C7",
+     "Complement component C8 alpha chain",
+     "Complement component C8 beta chain",
+     "Complement component C9",
+     "Complement factor B",
+     "Complement factor D",
+     "Probable G-protein coupled receptor 116"
+    ],
+    "Immune Cell Recruitment": [
+     "Attractin",
+     "CD44 antigen",
+     "Galectin-3-binding protein",
+     "Intercellular adhesion molecule 1",
+     "L-selectin"
+    ],
+    "Inflammation Response": [
+     "Alpha-1-acid glycoprotein 1",
+     "Alpha-2-macroglobulin",
+     "C-reactive protein",
+     "Serum amyloid A-1 protein",
+     "Serum amyloid A-4 protein",
+     "Serum amyloid P-component"
+    ],
+    "Clotting & Wound Healing": [
+     "Coagulation factor IX",
+     "Coagulation factor V",
+     "Coagulation factor X",
+     "Coagulation factor XI",
+     "Coagulation factor XII",
+     "Coagulation factor XIII A chain",
+     "Coagulation factor XIII B chain",
+     "Fibrinogen alpha chain",
+     "Fibrinogen beta chain",
+     "Fibrinogen gamma chain",
+     "Plasminogen",
+     "Protein Z-dependent protease inhibitor",
+     "Prothrombin",
+     "Thrombospondin-1",
+     "Vitamin K-dependent protein S",
+     "Vitamin K-dependent protein Z",
+     "Vitronectin",
+     "von Willebrand Factor"
+    ]
+   },
+   "group": "disease"
+  },
+  {
+   "id": "cardiovascular_disease",
+   "name": "Cardiovascular Disease",
+   "processes": {
+    "Blood Clotting Control": [
+     "Alpha-2-antiplasmin",
+     "Antithrombin-III",
+     "Beta-2-glycoprotein 1",
+     "Carboxypeptidase B2",
+     "Heparin cofactor 2",
+     "Histidine-rich glycoprotein",
+     "Kininogen-1"
+    ],
+    "Blood Vessel Lining Health": [
+     "Asymmetric dimethylarginine",
+     "Cadherin-5",
+     "Kallistatin"
+    ],
+    "Cell Membrane Lipids": [
+     "Hydroxysphingomyelin C14:1",
+     "Sphingomyelin C16:0",
+     "Sphingomyelin C20:2"
+    ],
+    "Circulation Support": [
+     "Angiotensinogen",
+     "Phosphatidylinositol-glycan-specific phospholipase D",
+     "Plasma serine protease inhibitor",
+     "Tetranectin"
+    ],
+    "Fat & Cholesterol Transport": [
+     "Apolipoprotein A-I",
+     "Apolipoprotein A-II",
+     "Apolipoprotein A-IV",
+     "Apolipoprotein B-100",
+     "Apolipoprotein C-I",
+     "Apolipoprotein C-II",
+     "Apolipoprotein C-III",
+     "Apolipoprotein C-IV",
+     "Apolipoprotein D",
+     "Apolipoprotein E",
+     "Apolipoprotein L1",
+     "Apolipoprotein M",
+     "Phospholipid transfer protein",
+     "Zinc-alpha-2-glycoprotein"
+    ],
+    "Oxygen Transport": [
+     "Carbonic anhydrase 1",
+     "Hemoglobin subunit alpha 1"
+    ],
+    "Cell Protection & Detox": [
+     "Beta-Ala-His dipeptidase",
+     "Ceruloplasmin",
+     "Cholinesterase",
+     "Methionine-Sulfoxide",
+     "Nitro-Tyrosine",
+     "Serum paraoxonase/arylesterase 1"
+    ],
+    "Blood Sugar Control": [
+     "Adipocyte plasma membrane-associated protein",
+     "Alanine",
+     "Aspartic acid",
+     "Glucose",
+     "Glutamic acid"
+    ],
+    "Fatty Acid Oxidation": [
+     "beta-Hydroxybutyric acid",
+     "Carnitine",
+     "Hexadecanoylcarnitine",
+     "Octadecadienylcarnitine",
+     "Octadecanoylcarnitine"
+    ],
+    "Hormone Balance": [
+     "Corticosteroid-binding globulin",
+     "Insulin-like growth factor-binding protein 2",
+     "Insulin-like growth factor-binding protein 3",
+     "Insulin-like growth factor-binding protein complex acid labile subunit",
+     "Pregnancy zone protein",
+     "Sex hormone-binding globulin",
+     "Thyroxine-binding globulin"
+    ],
+    "Immune Activation": [
+     "Complement C1q subcomponent subunit B",
+     "Complement C1r subcomponent",
+     "Complement C1r subcomponent-like protein",
+     "Complement C1s subcomponent",
+     "Complement C2",
+     "Complement C3",
+     "Complement C4-B",
+     "Complement C5",
+     "Complement component C6",
+     "Complement component C7",
+     "Complement component C8 alpha chain",
+     "Complement component C8 beta chain",
+     "Complement component C9",
+     "Complement factor B",
+     "Complement factor D",
+     "Probable G-protein coupled receptor 116"
+    ],
+    "Inflammation Response": [
+     "Alpha-1-acid glycoprotein 1",
+     "Alpha-2-macroglobulin",
+     "C-reactive protein",
+     "Serum amyloid A-1 protein",
+     "Serum amyloid A-4 protein",
+     "Serum amyloid P-component"
+    ],
+    "Clotting & Wound Healing": [
+     "Coagulation factor IX",
+     "Coagulation factor V",
+     "Coagulation factor X",
+     "Coagulation factor XI",
+     "Coagulation factor XII",
+     "Coagulation factor XIII A chain",
+     "Coagulation factor XIII B chain",
+     "Fibrinogen alpha chain",
+     "Fibrinogen beta chain",
+     "Fibrinogen gamma chain",
+     "Plasminogen",
+     "Protein Z-dependent protease inhibitor",
+     "Prothrombin",
+     "Thrombospondin-1",
+     "Vitamin K-dependent protein S",
+     "Vitamin K-dependent protein Z",
+     "Vitronectin",
+     "von Willebrand Factor"
+    ]
+   },
+   "group": "disease"
+  },
+  {
+   "id": "chronic_kidney_disease",
+   "name": "Chronic Kidney Disease",
+   "processes": {
+    "Blood Vessel Lining Health": [
+     "Asymmetric dimethylarginine",
+     "Cadherin-5",
+     "Kallistatin"
+    ],
+    "Circulation Support": [
+     "Angiotensinogen",
+     "Phosphatidylinositol-glycan-specific phospholipase D",
+     "Plasma serine protease inhibitor",
+     "Tetranectin"
+    ],
+    "Kidney Filtration": [
+     "Beta-2-microglobulin",
+     "Creatinine",
+     "Cystatin-C",
+     "Uric acid"
+    ],
+    "Vitamin & Mineral Transport": [
+     "Afamin",
+     "Retinol-binding protein 4",
+     "Serotransferrin",
+     "Serum albumin",
+     "Transthyretin",
+     "Vitamin D-binding protein"
+    ],
+    "Blood Cleaning & Recycling": [
+     "Glutathione peroxidase 3",
+     "Haptoglobin",
+     "Hemopexin",
+     "Peroxiredoxin-2"
+    ],
+    "Cell Protection & Detox": [
+     "Beta-Ala-His dipeptidase",
+     "Ceruloplasmin",
+     "Cholinesterase",
+     "Methionine-Sulfoxide",
+     "Nitro-Tyrosine",
+     "Serum paraoxonase/arylesterase 1"
+    ],
+    "Amino Acid Pool": [
+     "Acetyl-Ornithine",
+     "Alpha-amino-N-butyric acid",
+     "alpha-Aminoadipic acid",
+     "Arginine",
+     "Asparagine",
+     "Beta-alanine",
+     "Carnosine",
+     "cis-OH-Proline",
+     "Glutamine",
+     "Histidine",
+     "Lysine",
+     "Methylhistidine",
+     "Ornithine",
+     "Taurine",
+     "trans-OH-Proline"
+    ],
+    "Fatty Acid Oxidation": [
+     "beta-Hydroxybutyric acid",
+     "Carnitine",
+     "Hexadecanoylcarnitine",
+     "Octadecadienylcarnitine",
+     "Octadecanoylcarnitine"
+    ],
+    "Hormone Balance": [
+     "Corticosteroid-binding globulin",
+     "Insulin-like growth factor-binding protein 2",
+     "Insulin-like growth factor-binding protein 3",
+     "Insulin-like growth factor-binding protein complex acid labile subunit",
+     "Pregnancy zone protein",
+     "Sex hormone-binding globulin",
+     "Thyroxine-binding globulin"
+    ],
+    "Immune Activation": [
+     "Complement C1q subcomponent subunit B",
+     "Complement C1r subcomponent",
+     "Complement C1r subcomponent-like protein",
+     "Complement C1s subcomponent",
+     "Complement C2",
+     "Complement C3",
+     "Complement C4-B",
+     "Complement C5",
+     "Complement component C6",
+     "Complement component C7",
+     "Complement component C8 alpha chain",
+     "Complement component C8 beta chain",
+     "Complement component C9",
+     "Complement factor B",
+     "Complement factor D",
+     "Probable G-protein coupled receptor 116"
+    ],
+    "Inflammation Response": [
+     "Alpha-1-acid glycoprotein 1",
+     "Alpha-2-macroglobulin",
+     "C-reactive protein",
+     "Serum amyloid A-1 protein",
+     "Serum amyloid A-4 protein",
+     "Serum amyloid P-component"
+    ]
+   },
+   "group": "disease"
+  },
+  {
+   "id": "chronic_obstructive_pulmonary_disease",
+   "name": "COPD",
+   "processes": {
+    "Oxygen Transport": [
+     "Carbonic anhydrase 1",
+     "Hemoglobin subunit alpha 1"
+    ],
+    "Cell Protection & Detox": [
+     "Beta-Ala-His dipeptidase",
+     "Ceruloplasmin",
+     "Cholinesterase",
+     "Methionine-Sulfoxide",
+     "Nitro-Tyrosine",
+     "Serum paraoxonase/arylesterase 1"
+    ],
+    "Enzyme Control": [
+     "Alpha-1-antichymotrypsin",
+     "Alpha-1-antitrypsin",
+     "Carboxypeptidase N catalytic chain",
+     "Carboxypeptidase N subunit 2",
+     "Inter-alpha-trypsin inhibitor heavy chain H1",
+     "Inter-alpha-trypsin inhibitor heavy chain H2",
+     "Inter-alpha-trypsin inhibitor heavy chain H4",
+     "Protein AMBP"
+    ],
+    "Mitochondrial Energy": [
+     "alpha-Ketoglutaric acid",
+     "Citric acid",
+     "Fumaric acid",
+     "Lactic acid",
+     "Pyruvic acid",
+     "Succinic acid"
+    ],
+    "Early Warning Response": [
+     "Alpha-1B-glycoprotein",
+     "Clusterin",
+     "Lipopolysaccharide-binding protein",
+     "Plasma protease C1 inhibitor"
+    ],
+    "Immune Activation": [
+     "Complement C1q subcomponent subunit B",
+     "Complement C1r subcomponent",
+     "Complement C1r subcomponent-like protein",
+     "Complement C1s subcomponent",
+     "Complement C2",
+     "Complement C3",
+     "Complement C4-B",
+     "Complement C5",
+     "Complement component C6",
+     "Complement component C7",
+     "Complement component C8 alpha chain",
+     "Complement component C8 beta chain",
+     "Complement component C9",
+     "Complement factor B",
+     "Complement factor D",
+     "Probable G-protein coupled receptor 116"
+    ],
+    "Immune Cell Recruitment": [
+     "Attractin",
+     "CD44 antigen",
+     "Galectin-3-binding protein",
+     "Intercellular adhesion molecule 1",
+     "L-selectin"
+    ],
+    "Immune System Regulation": [
+     "C4b-binding protein alpha chain",
+     "CD5 antigen-like",
+     "Complement factor H",
+     "Complement factor I",
+     "Ig mu chain C region",
+     "IgGFc-binding protein",
+     "Leucine-rich alpha-2-glycoprotein 1",
+     "Protein S100-A9"
+    ],
+    "Inflammation Response": [
+     "Alpha-1-acid glycoprotein 1",
+     "Alpha-2-macroglobulin",
+     "C-reactive protein",
+     "Serum amyloid A-1 protein",
+     "Serum amyloid A-4 protein",
+     "Serum amyloid P-component"
+    ],
+    "Tissue Support Proteins": [
+     "Alpha-2-HS-glycoprotein",
+     "Fetuin-B",
+     "Pigment epithelium-derived factor",
+     "Vasorin"
+    ]
+   },
+   "group": "disease"
+  },
+  {
+   "id": "depression",
+   "name": "Depression",
+   "processes": {
+    "Gut Bacteria Activity": [
+     "Benzoic acid",
+     "Hippuric acid",
+     "Hydroxyphenylacetic acid",
+     "Indole acetic acid",
+     "Para-hydroxyhippuric acid",
+     "Trigonelline",
+     "Trimethylamine N-oxide"
+    ],
+    "Methylation & B-Vitamin Status": [
+     "Homocysteine",
+     "Methylmalonic acid"
+    ],
+    "Mitochondrial Energy": [
+     "alpha-Ketoglutaric acid",
+     "Citric acid",
+     "Fumaric acid",
+     "Lactic acid",
+     "Pyruvic acid",
+     "Succinic acid"
+    ],
+    "Tryptophan Processing": [
+     "Kynurenine",
+     "Tryptophan"
+    ],
+    "Brain & Nerve Signals": [
+     "5-Hydroxyindole-3-acetic acid",
+     "DOPA",
+     "Gamma-aminobutyric acid",
+     "Histamine",
+     "Homovanillic acid",
+     "Phenylethylamine",
+     "Serotonin",
+     "Tyramine"
+    ],
+    "Hormone Balance": [
+     "Corticosteroid-binding globulin",
+     "Insulin-like growth factor-binding protein 2",
+     "Insulin-like growth factor-binding protein 3",
+     "Insulin-like growth factor-binding protein complex acid labile subunit",
+     "Pregnancy zone protein",
+     "Sex hormone-binding globulin",
+     "Thyroxine-binding globulin"
+    ],
+    "Immune Activation": [
+     "Complement C1q subcomponent subunit B",
+     "Complement C1r subcomponent",
+     "Complement C1r subcomponent-like protein",
+     "Complement C1s subcomponent",
+     "Complement C2",
+     "Complement C3",
+     "Complement C4-B",
+     "Complement C5",
+     "Complement component C6",
+     "Complement component C7",
+     "Complement component C8 alpha chain",
+     "Complement component C8 beta chain",
+     "Complement component C9",
+     "Complement factor B",
+     "Complement factor D",
+     "Probable G-protein coupled receptor 116"
+    ],
+    "Immune System Regulation": [
+     "C4b-binding protein alpha chain",
+     "CD5 antigen-like",
+     "Complement factor H",
+     "Complement factor I",
+     "Ig mu chain C region",
+     "IgGFc-binding protein",
+     "Leucine-rich alpha-2-glycoprotein 1",
+     "Protein S100-A9"
+    ],
+    "Inflammation Response": [
+     "Alpha-1-acid glycoprotein 1",
+     "Alpha-2-macroglobulin",
+     "C-reactive protein",
+     "Serum amyloid A-1 protein",
+     "Serum amyloid A-4 protein",
+     "Serum amyloid P-component"
+    ]
+   },
+   "group": "disease"
+  },
+  {
+   "id": "inflammatory_bowel_disease",
+   "name": "Inflammatory Bowel Disease",
+   "processes": {
+    "Digestive Enzymes": [
+     "Biotinidase",
+     "Xaa-Pro dipeptidase"
+    ],
+    "Gut Bacteria Activity": [
+     "Benzoic acid",
+     "Hippuric acid",
+     "Hydroxyphenylacetic acid",
+     "Indole acetic acid",
+     "Para-hydroxyhippuric acid",
+     "Trigonelline",
+     "Trimethylamine N-oxide"
+    ],
+    "Gut Lining Health": [
+     "Citrulline"
+    ],
+    "Short-Chain Fatty Acid Production": [
+     "Butyric acid",
+     "Isobutyric acid",
+     "Propionic acid"
+    ],
+    "Early Warning Response": [
+     "Alpha-1B-glycoprotein",
+     "Clusterin",
+     "Lipopolysaccharide-binding protein",
+     "Plasma protease C1 inhibitor"
+    ],
+    "Immune Activation": [
+     "Complement C1q subcomponent subunit B",
+     "Complement C1r subcomponent",
+     "Complement C1r subcomponent-like protein",
+     "Complement C1s subcomponent",
+     "Complement C2",
+     "Complement C3",
+     "Complement C4-B",
+     "Complement C5",
+     "Complement component C6",
+     "Complement component C7",
+     "Complement component C8 alpha chain",
+     "Complement component C8 beta chain",
+     "Complement component C9",
+     "Complement factor B",
+     "Complement factor D",
+     "Probable G-protein coupled receptor 116"
+    ],
+    "Immune Cell Movement": [
+     "Endothelial protein C receptor",
+     "Plastin-2"
+    ],
+    "Immune Cell Recruitment": [
+     "Attractin",
+     "CD44 antigen",
+     "Galectin-3-binding protein",
+     "Intercellular adhesion molecule 1",
+     "L-selectin"
+    ],
+    "Immune System Regulation": [
+     "C4b-binding protein alpha chain",
+     "CD5 antigen-like",
+     "Complement factor H",
+     "Complement factor I",
+     "Ig mu chain C region",
+     "IgGFc-binding protein",
+     "Leucine-rich alpha-2-glycoprotein 1",
+     "Protein S100-A9"
+    ],
+    "Inflammation Response": [
+     "Alpha-1-acid glycoprotein 1",
+     "Alpha-2-macroglobulin",
+     "C-reactive protein",
+     "Serum amyloid A-1 protein",
+     "Serum amyloid A-4 protein",
+     "Serum amyloid P-component"
+    ],
+    "Tissue & Joint Health": [
+     "Angiogenin",
+     "Cartilage acidic protein 1",
+     "Extracellular matrix protein 1",
+     "Fibronectin",
+     "Fibulin-1",
+     "Gelsolin",
+     "Lumican",
+     "Proteoglycan 4",
+     "Tenascin"
+    ]
+   },
+   "group": "disease"
+  },
+  {
+   "id": "liver_disease",
+   "name": "Liver Disease",
+   "processes": {
+    "Blood Clotting Control": [
+     "Alpha-2-antiplasmin",
+     "Antithrombin-III",
+     "Beta-2-glycoprotein 1",
+     "Carboxypeptidase B2",
+     "Heparin cofactor 2",
+     "Histidine-rich glycoprotein",
+     "Kininogen-1"
+    ],
+    "Fat & Cholesterol Transport": [
+     "Apolipoprotein A-I",
+     "Apolipoprotein A-II",
+     "Apolipoprotein A-IV",
+     "Apolipoprotein B-100",
+     "Apolipoprotein C-I",
+     "Apolipoprotein C-II",
+     "Apolipoprotein C-III",
+     "Apolipoprotein C-IV",
+     "Apolipoprotein D",
+     "Apolipoprotein E",
+     "Apolipoprotein L1",
+     "Apolipoprotein M",
+     "Phospholipid transfer protein",
+     "Zinc-alpha-2-glycoprotein"
+    ],
+    "Blood Cleaning & Recycling": [
+     "Glutathione peroxidase 3",
+     "Haptoglobin",
+     "Hemopexin",
+     "Peroxiredoxin-2"
+    ],
+    "Cell Protection & Detox": [
+     "Beta-Ala-His dipeptidase",
+     "Ceruloplasmin",
+     "Cholinesterase",
+     "Methionine-Sulfoxide",
+     "Nitro-Tyrosine",
+     "Serum paraoxonase/arylesterase 1"
+    ],
+    "Dietary & Environmental Exposures": [
+     "Cotinine",
+     "Proline-Betaine"
+    ],
+    "Enzyme Control": [
+     "Alpha-1-antichymotrypsin",
+     "Alpha-1-antitrypsin",
+     "Carboxypeptidase N catalytic chain",
+     "Carboxypeptidase N subunit 2",
+     "Inter-alpha-trypsin inhibitor heavy chain H1",
+     "Inter-alpha-trypsin inhibitor heavy chain H2",
+     "Inter-alpha-trypsin inhibitor heavy chain H4",
+     "Protein AMBP"
+    ],
+    "Amino Acid Pool": [
+     "Acetyl-Ornithine",
+     "Alpha-amino-N-butyric acid",
+     "alpha-Aminoadipic acid",
+     "Arginine",
+     "Asparagine",
+     "Beta-alanine",
+     "Carnosine",
+     "cis-OH-Proline",
+     "Glutamine",
+     "Histidine",
+     "Lysine",
+     "Methylhistidine",
+     "Ornithine",
+     "Taurine",
+     "trans-OH-Proline"
+    ],
+    "Amino Acids Used for Energy": [
+     "Creatine",
+     "Isoleucine",
+     "Leucine",
+     "Methionine",
+     "Phenylalanine",
+     "Proline",
+     "Serine",
+     "Threonine",
+     "Tyrosine",
+     "Valine"
+    ],
+    "Fatty Acid Oxidation": [
+     "beta-Hydroxybutyric acid",
+     "Carnitine",
+     "Hexadecanoylcarnitine",
+     "Octadecadienylcarnitine",
+     "Octadecanoylcarnitine"
+    ],
+    "Immune Activation": [
+     "Complement C1q subcomponent subunit B",
+     "Complement C1r subcomponent",
+     "Complement C1r subcomponent-like protein",
+     "Complement C1s subcomponent",
+     "Complement C2",
+     "Complement C3",
+     "Complement C4-B",
+     "Complement C5",
+     "Complement component C6",
+     "Complement component C7",
+     "Complement component C8 alpha chain",
+     "Complement component C8 beta chain",
+     "Complement component C9",
+     "Complement factor B",
+     "Complement factor D",
+     "Probable G-protein coupled receptor 116"
+    ],
+    "Inflammation Response": [
+     "Alpha-1-acid glycoprotein 1",
+     "Alpha-2-macroglobulin",
+     "C-reactive protein",
+     "Serum amyloid A-1 protein",
+     "Serum amyloid A-4 protein",
+     "Serum amyloid P-component"
+    ],
+    "Tissue Support Proteins": [
+     "Alpha-2-HS-glycoprotein",
+     "Fetuin-B",
+     "Pigment epithelium-derived factor",
+     "Vasorin"
+    ]
+   },
+   "group": "disease"
+  },
+  {
+   "id": "non_alcoholic_fatty_liver_disease",
+   "name": "NAFLD",
+   "processes": {
+    "Cell Membrane Lipids": [
+     "Hydroxysphingomyelin C14:1",
+     "Sphingomyelin C16:0",
+     "Sphingomyelin C20:2"
+    ],
+    "Fat & Cholesterol Transport": [
+     "Apolipoprotein A-I",
+     "Apolipoprotein A-II",
+     "Apolipoprotein A-IV",
+     "Apolipoprotein B-100",
+     "Apolipoprotein C-I",
+     "Apolipoprotein C-II",
+     "Apolipoprotein C-III",
+     "Apolipoprotein C-IV",
+     "Apolipoprotein D",
+     "Apolipoprotein E",
+     "Apolipoprotein L1",
+     "Apolipoprotein M",
+     "Phospholipid transfer protein",
+     "Zinc-alpha-2-glycoprotein"
+    ],
+    "Blood Cleaning & Recycling": [
+     "Glutathione peroxidase 3",
+     "Haptoglobin",
+     "Hemopexin",
+     "Peroxiredoxin-2"
+    ],
+    "Cell Protection & Detox": [
+     "Beta-Ala-His dipeptidase",
+     "Ceruloplasmin",
+     "Cholinesterase",
+     "Methionine-Sulfoxide",
+     "Nitro-Tyrosine",
+     "Serum paraoxonase/arylesterase 1"
+    ],
+    "Dietary & Environmental Exposures": [
+     "Cotinine",
+     "Proline-Betaine"
+    ],
+    "Enzyme Control": [
+     "Alpha-1-antichymotrypsin",
+     "Alpha-1-antitrypsin",
+     "Carboxypeptidase N catalytic chain",
+     "Carboxypeptidase N subunit 2",
+     "Inter-alpha-trypsin inhibitor heavy chain H1",
+     "Inter-alpha-trypsin inhibitor heavy chain H2",
+     "Inter-alpha-trypsin inhibitor heavy chain H4",
+     "Protein AMBP"
+    ],
+    "Gut Bacteria Activity": [
+     "Benzoic acid",
+     "Hippuric acid",
+     "Hydroxyphenylacetic acid",
+     "Indole acetic acid",
+     "Para-hydroxyhippuric acid",
+     "Trigonelline",
+     "Trimethylamine N-oxide"
+    ],
+    "Blood Sugar Control": [
+     "Adipocyte plasma membrane-associated protein",
+     "Alanine",
+     "Aspartic acid",
+     "Glucose",
+     "Glutamic acid"
+    ],
+    "Fatty Acid Oxidation": [
+     "beta-Hydroxybutyric acid",
+     "Carnitine",
+     "Hexadecanoylcarnitine",
+     "Octadecadienylcarnitine",
+     "Octadecanoylcarnitine"
+    ],
+    "Mitochondrial Energy": [
+     "alpha-Ketoglutaric acid",
+     "Citric acid",
+     "Fumaric acid",
+     "Lactic acid",
+     "Pyruvic acid",
+     "Succinic acid"
+    ],
+    "Immune Activation": [
+     "Complement C1q subcomponent subunit B",
+     "Complement C1r subcomponent",
+     "Complement C1r subcomponent-like protein",
+     "Complement C1s subcomponent",
+     "Complement C2",
+     "Complement C3",
+     "Complement C4-B",
+     "Complement C5",
+     "Complement component C6",
+     "Complement component C7",
+     "Complement component C8 alpha chain",
+     "Complement component C8 beta chain",
+     "Complement component C9",
+     "Complement factor B",
+     "Complement factor D",
+     "Probable G-protein coupled receptor 116"
+    ],
+    "Inflammation Response": [
+     "Alpha-1-acid glycoprotein 1",
+     "Alpha-2-macroglobulin",
+     "C-reactive protein",
+     "Serum amyloid A-1 protein",
+     "Serum amyloid A-4 protein",
+     "Serum amyloid P-component"
+    ]
+   },
+   "group": "disease"
+  },
+  {
+   "id": "polyendocrine_metabolic_ovarian_syndrome",
+   "name": "PMOS",
+   "processes": {
+    "Fat & Cholesterol Transport": [
+     "Apolipoprotein A-I",
+     "Apolipoprotein A-II",
+     "Apolipoprotein A-IV",
+     "Apolipoprotein B-100",
+     "Apolipoprotein C-I",
+     "Apolipoprotein C-II",
+     "Apolipoprotein C-III",
+     "Apolipoprotein C-IV",
+     "Apolipoprotein D",
+     "Apolipoprotein E",
+     "Apolipoprotein L1",
+     "Apolipoprotein M",
+     "Phospholipid transfer protein",
+     "Zinc-alpha-2-glycoprotein"
+    ],
+    "Blood Sugar Control": [
+     "Adipocyte plasma membrane-associated protein",
+     "Alanine",
+     "Aspartic acid",
+     "Glucose",
+     "Glutamic acid"
+    ],
+    "Cell Growth and Renewal": [
+     "Diacetylspermine",
+     "Putrescine",
+     "Spermidine",
+     "Spermine"
+    ],
+    "Fatty Acid Oxidation": [
+     "beta-Hydroxybutyric acid",
+     "Carnitine",
+     "Hexadecanoylcarnitine",
+     "Octadecadienylcarnitine",
+     "Octadecanoylcarnitine"
+    ],
+    "Hormone Balance": [
+     "Corticosteroid-binding globulin",
+     "Insulin-like growth factor-binding protein 2",
+     "Insulin-like growth factor-binding protein 3",
+     "Insulin-like growth factor-binding protein complex acid labile subunit",
+     "Pregnancy zone protein",
+     "Sex hormone-binding globulin",
+     "Thyroxine-binding globulin"
+    ],
+    "Immune Activation": [
+     "Complement C1q subcomponent subunit B",
+     "Complement C1r subcomponent",
+     "Complement C1r subcomponent-like protein",
+     "Complement C1s subcomponent",
+     "Complement C2",
+     "Complement C3",
+     "Complement C4-B",
+     "Complement C5",
+     "Complement component C6",
+     "Complement component C7",
+     "Complement component C8 alpha chain",
+     "Complement component C8 beta chain",
+     "Complement component C9",
+     "Complement factor B",
+     "Complement factor D",
+     "Probable G-protein coupled receptor 116"
+    ],
+    "Immune System Regulation": [
+     "C4b-binding protein alpha chain",
+     "CD5 antigen-like",
+     "Complement factor H",
+     "Complement factor I",
+     "Ig mu chain C region",
+     "IgGFc-binding protein",
+     "Leucine-rich alpha-2-glycoprotein 1",
+     "Protein S100-A9"
+    ],
+    "Inflammation Response": [
+     "Alpha-1-acid glycoprotein 1",
+     "Alpha-2-macroglobulin",
+     "C-reactive protein",
+     "Serum amyloid A-1 protein",
+     "Serum amyloid A-4 protein",
+     "Serum amyloid P-component"
+    ]
+   },
+   "group": "disease"
+  },
+  {
+   "id": "rheumatoid_arthritis",
+   "name": "Rheumatoid Arthritis",
+   "processes": {
+    "Cell Protection & Detox": [
+     "Beta-Ala-His dipeptidase",
+     "Ceruloplasmin",
+     "Cholinesterase",
+     "Methionine-Sulfoxide",
+     "Nitro-Tyrosine",
+     "Serum paraoxonase/arylesterase 1"
+    ],
+    "Early Warning Response": [
+     "Alpha-1B-glycoprotein",
+     "Clusterin",
+     "Lipopolysaccharide-binding protein",
+     "Plasma protease C1 inhibitor"
+    ],
+    "Germ Detection": [
+     "Ficolin-2",
+     "Ficolin-3",
+     "Lysozyme C",
+     "Mannan-binding lectin serine protease 2",
+     "Mannose-binding protein C"
+    ],
+    "Immune Activation": [
+     "Complement C1q subcomponent subunit B",
+     "Complement C1r subcomponent",
+     "Complement C1r subcomponent-like protein",
+     "Complement C1s subcomponent",
+     "Complement C2",
+     "Complement C3",
+     "Complement C4-B",
+     "Complement C5",
+     "Complement component C6",
+     "Complement component C7",
+     "Complement component C8 alpha chain",
+     "Complement component C8 beta chain",
+     "Complement component C9",
+     "Complement factor B",
+     "Complement factor D",
+     "Probable G-protein coupled receptor 116"
+    ],
+    "Immune Cell Movement": [
+     "Endothelial protein C receptor",
+     "Plastin-2"
+    ],
+    "Immune Cell Recruitment": [
+     "Attractin",
+     "CD44 antigen",
+     "Galectin-3-binding protein",
+     "Intercellular adhesion molecule 1",
+     "L-selectin"
+    ],
+    "Immune System Regulation": [
+     "C4b-binding protein alpha chain",
+     "CD5 antigen-like",
+     "Complement factor H",
+     "Complement factor I",
+     "Ig mu chain C region",
+     "IgGFc-binding protein",
+     "Leucine-rich alpha-2-glycoprotein 1",
+     "Protein S100-A9"
+    ],
+    "Inflammation Response": [
+     "Alpha-1-acid glycoprotein 1",
+     "Alpha-2-macroglobulin",
+     "C-reactive protein",
+     "Serum amyloid A-1 protein",
+     "Serum amyloid A-4 protein",
+     "Serum amyloid P-component"
+    ],
+    "Clotting & Wound Healing": [
+     "Coagulation factor IX",
+     "Coagulation factor V",
+     "Coagulation factor X",
+     "Coagulation factor XI",
+     "Coagulation factor XII",
+     "Coagulation factor XIII A chain",
+     "Coagulation factor XIII B chain",
+     "Fibrinogen alpha chain",
+     "Fibrinogen beta chain",
+     "Fibrinogen gamma chain",
+     "Plasminogen",
+     "Protein Z-dependent protease inhibitor",
+     "Prothrombin",
+     "Thrombospondin-1",
+     "Vitamin K-dependent protein S",
+     "Vitamin K-dependent protein Z",
+     "Vitronectin",
+     "von Willebrand Factor"
+    ],
+    "Tissue & Joint Health": [
+     "Angiogenin",
+     "Cartilage acidic protein 1",
+     "Extracellular matrix protein 1",
+     "Fibronectin",
+     "Fibulin-1",
+     "Gelsolin",
+     "Lumican",
+     "Proteoglycan 4",
+     "Tenascin"
+    ],
+    "Tissue Support Proteins": [
+     "Alpha-2-HS-glycoprotein",
+     "Fetuin-B",
+     "Pigment epithelium-derived factor",
+     "Vasorin"
+    ]
+   },
+   "group": "disease"
+  },
+  {
+   "id": "type_2_diabetes",
+   "name": "Type 2 Diabetes",
+   "processes": {
+    "Blood Vessel Lining Health": [
+     "Asymmetric dimethylarginine",
+     "Cadherin-5",
+     "Kallistatin"
+    ],
+    "Cell Membrane Lipids": [
+     "Hydroxysphingomyelin C14:1",
+     "Sphingomyelin C16:0",
+     "Sphingomyelin C20:2"
+    ],
+    "Fat & Cholesterol Transport": [
+     "Apolipoprotein A-I",
+     "Apolipoprotein A-II",
+     "Apolipoprotein A-IV",
+     "Apolipoprotein B-100",
+     "Apolipoprotein C-I",
+     "Apolipoprotein C-II",
+     "Apolipoprotein C-III",
+     "Apolipoprotein C-IV",
+     "Apolipoprotein D",
+     "Apolipoprotein E",
+     "Apolipoprotein L1",
+     "Apolipoprotein M",
+     "Phospholipid transfer protein",
+     "Zinc-alpha-2-glycoprotein"
+    ],
+    "Kidney Filtration": [
+     "Beta-2-microglobulin",
+     "Creatinine",
+     "Cystatin-C",
+     "Uric acid"
+    ],
+    "Cell Protection & Detox": [
+     "Beta-Ala-His dipeptidase",
+     "Ceruloplasmin",
+     "Cholinesterase",
+     "Methionine-Sulfoxide",
+     "Nitro-Tyrosine",
+     "Serum paraoxonase/arylesterase 1"
+    ],
+    "Gut Bacteria Activity": [
+     "Benzoic acid",
+     "Hippuric acid",
+     "Hydroxyphenylacetic acid",
+     "Indole acetic acid",
+     "Para-hydroxyhippuric acid",
+     "Trigonelline",
+     "Trimethylamine N-oxide"
+    ],
+    "Amino Acid Pool": [
+     "Acetyl-Ornithine",
+     "Alpha-amino-N-butyric acid",
+     "alpha-Aminoadipic acid",
+     "Arginine",
+     "Asparagine",
+     "Beta-alanine",
+     "Carnosine",
+     "cis-OH-Proline",
+     "Glutamine",
+     "Histidine",
+     "Lysine",
+     "Methylhistidine",
+     "Ornithine",
+     "Taurine",
+     "trans-OH-Proline"
+    ],
+    "Amino Acids Used for Energy": [
+     "Creatine",
+     "Isoleucine",
+     "Leucine",
+     "Methionine",
+     "Phenylalanine",
+     "Proline",
+     "Serine",
+     "Threonine",
+     "Tyrosine",
+     "Valine"
+    ],
+    "Blood Sugar Control": [
+     "Adipocyte plasma membrane-associated protein",
+     "Alanine",
+     "Aspartic acid",
+     "Glucose",
+     "Glutamic acid"
+    ],
+    "Fatty Acid Oxidation": [
+     "beta-Hydroxybutyric acid",
+     "Carnitine",
+     "Hexadecanoylcarnitine",
+     "Octadecadienylcarnitine",
+     "Octadecanoylcarnitine"
+    ],
+    "Mitochondrial Energy": [
+     "alpha-Ketoglutaric acid",
+     "Citric acid",
+     "Fumaric acid",
+     "Lactic acid",
+     "Pyruvic acid",
+     "Succinic acid"
+    ],
+    "Hormone Balance": [
+     "Corticosteroid-binding globulin",
+     "Insulin-like growth factor-binding protein 2",
+     "Insulin-like growth factor-binding protein 3",
+     "Insulin-like growth factor-binding protein complex acid labile subunit",
+     "Pregnancy zone protein",
+     "Sex hormone-binding globulin",
+     "Thyroxine-binding globulin"
+    ],
+    "Immune Activation": [
+     "Complement C1q subcomponent subunit B",
+     "Complement C1r subcomponent",
+     "Complement C1r subcomponent-like protein",
+     "Complement C1s subcomponent",
+     "Complement C2",
+     "Complement C3",
+     "Complement C4-B",
+     "Complement C5",
+     "Complement component C6",
+     "Complement component C7",
+     "Complement component C8 alpha chain",
+     "Complement component C8 beta chain",
+     "Complement component C9",
+     "Complement factor B",
+     "Complement factor D",
+     "Probable G-protein coupled receptor 116"
+    ],
+    "Inflammation Response": [
+     "Alpha-1-acid glycoprotein 1",
+     "Alpha-2-macroglobulin",
+     "C-reactive protein",
+     "Serum amyloid A-1 protein",
+     "Serum amyloid A-4 protein",
+     "Serum amyloid P-component"
+    ]
+   },
+   "group": "disease"
+  },
+  {
+   "id": "cancer_inflammation",
+   "name": "Thromboinflammation",
+   "processes": {
+    "Thromboinflammation": [
+     "C-reactive protein",
+     "Alpha-1-acid glycoprotein 1",
+     "Alpha-1-antichymotrypsin",
+     "Ceruloplasmin",
+     "Haptoglobin",
+     "Serum amyloid A-1 protein",
+     "Histamine",
+     "Asymmetric dimethylarginine",
+     "Phenylalanine",
+     "Fibrinogen alpha chain",
+     "Fibrinogen beta chain",
+     "Fibrinogen gamma chain",
+     "Coagulation factor XIII A chain",
+     "Coagulation factor XI",
+     "Coagulation factor XIII B chain",
+     "Antithrombin-III",
+     "Ficolin-2"
+    ]
+   },
+   "levels": {
+    "Thromboinflammation::C-reactive protein": "high",
+    "Thromboinflammation::Alpha-1-acid glycoprotein 1": "high",
+    "Thromboinflammation::Alpha-1-antichymotrypsin": "high",
+    "Thromboinflammation::Ceruloplasmin": "high",
+    "Thromboinflammation::Haptoglobin": "high",
+    "Thromboinflammation::Serum amyloid A-1 protein": "high",
+    "Thromboinflammation::Histamine": "both",
+    "Thromboinflammation::Asymmetric dimethylarginine": "high",
+    "Thromboinflammation::Phenylalanine": "high",
+    "Thromboinflammation::Fibrinogen alpha chain": "high",
+    "Thromboinflammation::Fibrinogen beta chain": "high",
+    "Thromboinflammation::Fibrinogen gamma chain": "high",
+    "Thromboinflammation::Coagulation factor XIII A chain": "both",
+    "Thromboinflammation::Coagulation factor XI": "both",
+    "Thromboinflammation::Coagulation factor XIII B chain": "both",
+    "Thromboinflammation::Antithrombin-III": "low",
+    "Thromboinflammation::Ficolin-2": "high"
+   },
+   "group": "cancer"
+  },
+  {
+   "id": "cancer_cell_proliferation",
+   "name": "Cell Proliferation",
+   "processes": {
+    "Cell Proliferation": [
+     "Putrescine",
+     "Spermidine",
+     "Spermine",
+     "Diacetylspermine",
+     "Sex hormone-binding globulin",
+     "Tyrosine",
+     "Leucine",
+     "Asparagine",
+     "Methionine",
+     "Ornithine",
+     "Phenylethylamine"
+    ]
+   },
+   "levels": {
+    "Cell Proliferation::Putrescine": "high",
+    "Cell Proliferation::Spermidine": "high",
+    "Cell Proliferation::Spermine": "high",
+    "Cell Proliferation::Diacetylspermine": "high",
+    "Cell Proliferation::Sex hormone-binding globulin": "low",
+    "Cell Proliferation::Tyrosine": "both",
+    "Cell Proliferation::Leucine": "high",
+    "Cell Proliferation::Asparagine": "high",
+    "Cell Proliferation::Methionine": "low",
+    "Cell Proliferation::Ornithine": "high",
+    "Cell Proliferation::Phenylethylamine": "high"
+   },
+   "group": "cancer"
+  },
+  {
+   "id": "cancer_angiogenesis",
+   "name": "Angiogenesis",
+   "processes": {
+    "Angiogenesis": [
+     "Angiogenin",
+     "Leucine-rich alpha-2-glycoprotein 1",
+     "von Willebrand Factor",
+     "Tetranectin",
+     "Serotonin",
+     "Prothrombin"
+    ]
+   },
+   "levels": {
+    "Angiogenesis::Angiogenin": "high",
+    "Angiogenesis::Leucine-rich alpha-2-glycoprotein 1": "high",
+    "Angiogenesis::von Willebrand Factor": "high",
+    "Angiogenesis::Tetranectin": "both",
+    "Angiogenesis::Serotonin": "high",
+    "Angiogenesis::Prothrombin": "high"
+   },
+   "group": "cancer"
+  },
+  {
+   "id": "cancer_oxidative_stress",
+   "name": "Oxidative Stress",
+   "processes": {
+    "Oxidative Stress": [
+     "Nitro-Tyrosine",
+     "Methionine-Sulfoxide",
+     "Cotinine",
+     "Serum albumin",
+     "Taurine",
+     "Alpha-amino-N-butyric acid"
+    ]
+   },
+   "levels": {
+    "Oxidative Stress::Nitro-Tyrosine": "high",
+    "Oxidative Stress::Methionine-Sulfoxide": "high",
+    "Oxidative Stress::Cotinine": "high",
+    "Oxidative Stress::Serum albumin": "low",
+    "Oxidative Stress::Taurine": "both",
+    "Oxidative Stress::Alpha-amino-N-butyric acid": "low"
+   },
+   "group": "cancer"
+  },
+  {
+   "id": "cancer_metabolic_dysfunction",
+   "name": "Metabolic Dysfunction",
+   "processes": {
+    "Metabolic Dysfunction": [
+     "Glutamine",
+     "Glutamic acid",
+     "Glycine",
+     "Serine",
+     "Proline",
+     "Isoleucine",
+     "Valine",
+     "Alanine",
+     "Threonine",
+     "Creatinine",
+     "Apolipoprotein B-100",
+     "Apolipoprotein C-III",
+     "Apolipoprotein A-II",
+     "Choline",
+     "Betaine",
+     "Sarcosine",
+     "Histidine"
+    ]
+   },
+   "levels": {
+    "Metabolic Dysfunction::Glutamine": "both",
+    "Metabolic Dysfunction::Glutamic acid": "both",
+    "Metabolic Dysfunction::Glycine": "high",
+    "Metabolic Dysfunction::Serine": "high",
+    "Metabolic Dysfunction::Proline": "both",
+    "Metabolic Dysfunction::Isoleucine": "both",
+    "Metabolic Dysfunction::Valine": "both",
+    "Metabolic Dysfunction::Alanine": "both",
+    "Metabolic Dysfunction::Threonine": "both",
+    "Metabolic Dysfunction::Creatinine": "both",
+    "Metabolic Dysfunction::Apolipoprotein B-100": "high",
+    "Metabolic Dysfunction::Apolipoprotein C-III": "high",
+    "Metabolic Dysfunction::Apolipoprotein A-II": "high",
+    "Metabolic Dysfunction::Choline": "both",
+    "Metabolic Dysfunction::Betaine": "high",
+    "Metabolic Dysfunction::Sarcosine": "high",
+    "Metabolic Dysfunction::Histidine": "both"
+   },
+   "group": "cancer"
+  },
+  {
+   "id": "cancer_immune_system_evasion",
+   "name": "Immune System Evasion",
+   "processes": {
+    "Immune System Evasion": [
+     "Tryptophan",
+     "Kynurenine",
+     "Arginine",
+     "Complement factor I",
+     "Complement component C9",
+     "Complement factor B",
+     "CD5 antigen-like",
+     "Ficolin-3",
+     "Mannan-binding lectin serine protease 2",
+     "Complement C1q subcomponent subunit B",
+     "C4b-binding protein alpha chain",
+     "Transthyretin",
+     "Serotransferrin",
+     "Vitamin D-binding protein",
+     "L-selectin",
+     "Plasma protease C1 inhibitor"
+    ]
+   },
+   "levels": {
+    "Immune System Evasion::Tryptophan": "both",
+    "Immune System Evasion::Kynurenine": "both",
+    "Immune System Evasion::Arginine": "both",
+    "Immune System Evasion::Complement factor I": "high",
+    "Immune System Evasion::Complement component C9": "high",
+    "Immune System Evasion::Complement factor B": "low",
+    "Immune System Evasion::CD5 antigen-like": "both",
+    "Immune System Evasion::Ficolin-3": "low",
+    "Immune System Evasion::Mannan-binding lectin serine protease 2": "both",
+    "Immune System Evasion::Complement C1q subcomponent subunit B": "high",
+    "Immune System Evasion::C4b-binding protein alpha chain": "high",
+    "Immune System Evasion::Transthyretin": "low",
+    "Immune System Evasion::Serotransferrin": "low",
+    "Immune System Evasion::Vitamin D-binding protein": "low",
+    "Immune System Evasion::L-selectin": "high",
+    "Immune System Evasion::Plasma protease C1 inhibitor": "both"
+   },
+   "group": "cancer"
+  },
+  {
+   "id": "cancer_matrix_remodelling",
+   "name": "Matrix Remodelling",
+   "processes": {
+    "Matrix Remodelling": [
+     "Fibronectin",
+     "Vitronectin",
+     "Galectin-3-binding protein",
+     "Alpha-2-macroglobulin",
+     "Alpha-1B-glycoprotein",
+     "Kininogen-1",
+     "Protein AMBP",
+     "Phospholipid transfer protein"
+    ]
+   },
+   "levels": {
+    "Matrix Remodelling::Fibronectin": "both",
+    "Matrix Remodelling::Vitronectin": "both",
+    "Matrix Remodelling::Galectin-3-binding protein": "high",
+    "Matrix Remodelling::Alpha-2-macroglobulin": "high",
+    "Matrix Remodelling::Alpha-1B-glycoprotein": "high",
+    "Matrix Remodelling::Kininogen-1": "high",
+    "Matrix Remodelling::Protein AMBP": "high",
+    "Matrix Remodelling::Phospholipid transfer protein": "both"
+   },
+   "group": "cancer"
+  },
+  {
+   "id": "cancer_metastasis",
+   "name": "Metastasis",
+   "processes": {
+    "Metastasis": [
+     "Intercellular adhesion molecule 1",
+     "Gamma-aminobutyric acid",
+     "Apolipoprotein D",
+     "Apolipoprotein M",
+     "Plasma serine protease inhibitor",
+     "Beta-2-glycoprotein 1",
+     "Retinol-binding protein 4",
+     "Apolipoprotein E",
+     "Apolipoprotein C-I",
+     "Complement C1r subcomponent",
+     "Hemopexin",
+     "Alpha-2-HS-glycoprotein",
+     "Apolipoprotein A-I",
+     "Gelsolin",
+     "Adipocyte plasma membrane-associated protein"
+    ]
+   },
+   "levels": {
+    "Metastasis::Intercellular adhesion molecule 1": "both",
+    "Metastasis::Gamma-aminobutyric acid": "high",
+    "Metastasis::Apolipoprotein D": "low",
+    "Metastasis::Apolipoprotein M": "low",
+    "Metastasis::Plasma serine protease inhibitor": "low",
+    "Metastasis::Beta-2-glycoprotein 1": "low",
+    "Metastasis::Retinol-binding protein 4": "high",
+    "Metastasis::Apolipoprotein E": "high",
+    "Metastasis::Apolipoprotein C-I": "high",
+    "Metastasis::Complement C1r subcomponent": "high",
+    "Metastasis::Hemopexin": "both",
+    "Metastasis::Alpha-2-HS-glycoprotein": "both",
+    "Metastasis::Apolipoprotein A-I": "low",
+    "Metastasis::Gelsolin": "both",
+    "Metastasis::Adipocyte plasma membrane-associated protein": "high"
+   },
+   "group": "cancer"
+  }
+ ]
+}
