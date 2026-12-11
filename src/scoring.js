@@ -396,3 +396,32 @@ export function rygBreakdown(scores, redCutoff, greenCutoff) {
     const nYellow = scores.length - nRed - nGreen;
     return { red: (nRed / scores.length) * 100, yellow: (nYellow / scores.length) * 100, green: (nGreen / scores.length) * 100 };
 }
+
+// Weights CSV (the workbench's profile export) -> { bioWeights, procWeights }. Biomarker rows are
+// keyed by MYCO ID when present; the name is only a fallback.
+export function parseWeightRows(rows) {
+    const bioWeights = {};
+    const procWeights = {};
+    rows.forEach(row => {
+        const cat = (row["category"] ?? "").trim().toLowerCase();
+        const itemName = (row["item_name"] ?? "").trim();
+        const mycoId = (row["myco_id"] ?? "").trim();
+        const name = cat === "biomarker_weight" ? (MARKER_NAMES[mycoId] ?? dbMarkerName(itemName)) : itemName;
+        const color = (row["color"] ?? "red").trim().toLowerCase();
+        const level = (row["level"] ?? "both").trim().toLowerCase();
+        const val = parseFloat(row["value"] ?? "1");
+        const ref = (row["references"] ?? "").trim();
+        if (!name || isNaN(val)) return;
+        if (cat === "biomarker_weight") {
+            const sysId = (row["health_system_id"] ?? row["system_id"] ?? row["health_area_id"] ?? "").trim();
+            const nsKey = sysId ? `${sysId}::${name}` : name;
+            bioWeights[nsKey] = { weight: val, color, level, ref };
+        } else if (cat === "health_area_weight" || cat === "process_weight") {
+            // "process_weight" accepted for backward compatibility with exports from before the terminology update
+            procWeights[name] = { weight: val, color: color || "red", ref };
+        }
+    });
+    if (!Object.keys(bioWeights).length && !Object.keys(procWeights).length)
+        throw new Error("No valid weight rows found.");
+    return { bioWeights, procWeights };
+}
