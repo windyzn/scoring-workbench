@@ -9,7 +9,7 @@
 // The first version is the baseline. Every other version is compared with it: change in each
 // tier's share of the cohort, and tier flips for clients present in both files.
 import { useState, useRef } from "react";
-import { C, T } from "./theme.js";
+import { MY, TIER_FILL, TIER_TINT, FONT, NUM } from "./compare/design.js";
 import {
     parseCSV, buildClients, isAdminPortalFormat, buildClientFromAdminPortal,
     computeSystem, computeCancerDomain, withDbMarkerNames, parseWeightRows,
@@ -26,7 +26,6 @@ const GROUP_LABELS = { health: "Health Systems", disease: "Diseases", cancer: "C
 const COMPOSITE_ID = "__cancer_composite";
 const TIERS = ["green", "yellow", "red"];
 const TIER_RANK = { red: 0, yellow: 1, green: 2 };
-const TIER_COLOUR = { green: C.teal, yellow: C.fair, red: C.critical };
 const TIER_LABEL = { green: "Green", yellow: "Yellow", red: "Red" };
 
 let uidCounter = 0;
@@ -133,8 +132,7 @@ function transitions(baseMap, candMap, classify) {
 }
 
 const fmtPct = v => `${Math.round(v)}%`;
-const fmtPp = v => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v).toFixed(1)}pp`;
-const fmtScore = v => v == null ? "—" : Math.floor(v);
+const fmtScore = v => v == null ? "n/a" : Math.floor(v);
 
 function csvCell(v) {
     const s = v == null ? "" : String(v);
@@ -148,65 +146,96 @@ function downloadCSV(filename, rows) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+
+// ─── Styles ───────────────────────────────────────────────────────────────────
+const muted = { color: MY.darkBlueGrey };
+const eyebrow = { fontSize: 11, fontWeight: 700, color: MY.darkBlueGrey, textTransform: "uppercase", letterSpacing: "0.08em" };
+const textButton = { background: "none", border: "none", padding: 0, color: MY.darkBlue, fontSize: 12, fontFamily: FONT, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 2 };
+const secondaryButton = { padding: "7px 12px", fontSize: 12, fontFamily: FONT, borderRadius: 6, border: "none", background: MY.serenity, color: MY.darkBlue, cursor: "pointer" };
+const control = { padding: "5px 8px", fontSize: 12, fontFamily: FONT, border: "none", borderRadius: 6, background: MY.serenity, color: MY.darkBlue };
+
 // ─── Small pieces ─────────────────────────────────────────────────────────────
-function DistBar({ pct, height = 10 }) {
+function Dot({ tier, size = 8 }) {
+    return <span aria-hidden style={{ display: "inline-block", width: size, height: size, borderRadius: "50%", background: TIER_FILL[tier], flexShrink: 0 }} />;
+}
+
+// Worse and better markers. Muted Rose and Blue Grey both pass 3:1 as icons.
+const Worse = () => <span aria-hidden style={{ color: TIER_FILL.red }}>▼</span>;
+const Better = () => <span aria-hidden style={{ color: MY.blueGrey }}>▲</span>;
+
+// Share of matched clients who moved to a worse tier (left of centre) or a better one (right).
+// Every row's bar shares the same centre, so big moves stand out when you scan down the page.
+function FlipBar({ trans, width = 200 }) {
+    const half = width / 2;
+    const w = n => trans.matched ? Math.max(n ? 2 : 0, (n / trans.matched) * half) : 0;
     return (
-        <div style={{ display: "flex", height, borderRadius: 3, overflow: "hidden", background: C.iceLight }}>
-            {TIERS.map(t => pct[t] > 0 && <div key={t} style={{ width: `${pct[t]}%`, background: TIER_COLOUR[t] }} title={`${TIER_LABEL[t]} ${fmtPct(pct[t])}`} />)}
+        <div aria-hidden style={{ position: "relative", width, height: 10, flexShrink: 0 }}>
+            <div style={{ position: "absolute", inset: "3px 0", background: MY.serenity, borderRadius: 2 }} />
+            <div style={{ position: "absolute", top: 0, bottom: 0, right: half, width: w(trans.worse), background: TIER_FILL.red, borderRadius: "2px 0 0 2px" }} />
+            <div style={{ position: "absolute", top: 0, bottom: 0, left: half, width: w(trans.better), background: TIER_FILL.green, borderRadius: "0 2px 2px 0" }} />
+            <div style={{ position: "absolute", top: -2, bottom: -2, left: half - 0.5, width: 1, background: MY.darkBlueGrey }} />
         </div>
     );
 }
 
-function DistCell({ dist, base, trans, missing }) {
-    if (missing) return <div style={{ fontSize: 11, color: C.textFaint, fontStyle: "italic" }}>Not in this association version</div>;
-    if (!dist.n) return <div style={{ fontSize: 11, color: C.textFaint }}>No scores</div>;
+// "Green 42% → 8%", bold when the move is big.
+function TierMove({ tier, from, to, bigAt }) {
+    const big = Math.abs(to - from) >= bigAt;
     return (
-        <div>
-            <DistBar pct={dist.pct} />
-            <div style={{ display: "flex", gap: 8, marginTop: 4, fontSize: 11, fontFamily: T.mono, color: C.textSecond }}>
-                {TIERS.map(t => <span key={t}><span style={{ color: TIER_COLOUR[t], fontWeight: 700 }}>{t[0].toUpperCase()}</span> {fmtPct(dist.pct[t])}</span>)}
-                <span style={{ color: C.textFaint }}>n={dist.n}</span>
+        <span style={{ display: "inline-flex", gap: 5, alignItems: "center", ...NUM, color: big ? MY.darkBlue : MY.darkBlueGrey, fontWeight: big ? 700 : 400 }}>
+            <Dot tier={tier} />{TIER_LABEL[tier]} {fmtPct(from)} → {fmtPct(to)}
+        </span>
+    );
+}
+
+// What changed for one score between the baseline and one other version.
+function ChangeCell({ base, cell, bigAt }) {
+    if (cell.missing && base.missing) return <div style={{ fontSize: 12, ...muted }}>Not scored</div>;
+    if (cell.missing) return <div style={{ fontSize: 13, fontWeight: 700, color: MY.darkBlue }}>Not in this association version</div>;
+    if (base.missing) return <div style={{ fontSize: 13, fontWeight: 700, color: MY.darkBlue }}>New in this version</div>;
+    if (!cell.dist.n || !base.dist.n) return <div style={{ fontSize: 12, ...muted }}>No scores</div>;
+    const t = cell.trans;
+    const flips = t.worse + t.better;
+    const moved = Math.max(...["green", "red"].map(k => Math.abs(cell.dist.pct[k] - base.dist.pct[k])));
+    if (flips === 0 && moved < 0.05) return <div style={{ fontSize: 12, ...muted }}>No change</div>;
+    return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <div style={{ display: "flex", gap: 12, alignItems: "center", fontSize: 13, color: MY.darkBlue }}>
+                <FlipBar trans={t} />
+                {t.matched === 0 ? <span style={muted}>No matched clients</span>
+                    : flips === 0 ? <span style={muted}>No one changed tier</span>
+                    : <span style={{ display: "flex", gap: 12, ...NUM }}>
+                        {t.worse > 0 && <span style={{ fontWeight: 700 }}><Worse /> {t.worse} worse</span>}
+                        {t.better > 0 && <span style={{ fontWeight: 700 }}><Better /> {t.better} better</span>}
+                    </span>}
             </div>
-            {base && base.n > 0 && (
-                <div style={{ display: "flex", gap: 8, marginTop: 2, fontSize: 11, fontFamily: T.mono }}>
-                    {["green", "red"].map(t => {
-                        const d = dist.pct[t] - base.pct[t];
-                        // More green is good, more red is bad.
-                        const good = t === "green" ? d > 0 : d < 0;
-                        return <span key={t} style={{ color: Math.abs(d) < 0.05 ? C.textFaint : good ? C.green : C.critical }}>{t[0].toUpperCase()} {fmtPp(d)}</span>;
-                    })}
-                </div>
-            )}
-            {trans && (
-                <div style={{ marginTop: 2, fontSize: 11, color: C.textMuted }}>
-                    {trans.matched === 0 ? "No matched clients"
-                        : trans.worse + trans.better === 0 ? "No tier flips"
-                        : <><span style={{ color: trans.worse ? C.critical : C.textFaint }}>▼ {trans.worse} worse</span>{"  "}<span style={{ color: trans.better ? C.green : C.textFaint }}>▲ {trans.better} better</span></>}
-                </div>
-            )}
+            <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 12 }}>
+                <TierMove tier="green" from={base.dist.pct.green} to={cell.dist.pct.green} bigAt={bigAt} />
+                <TierMove tier="red" from={base.dist.pct.red} to={cell.dist.pct.red} bigAt={bigAt} />
+            </div>
         </div>
     );
 }
-
-function TransitionMatrix({ matrix, baseName, candName }) {
-    const cell = { padding: "3px 8px", textAlign: "right", fontFamily: T.mono, fontSize: 11 };
+function TransitionMatrix({ matrix }) {
+    const cell = { padding: "5px 12px", textAlign: "right", fontSize: 12, ...NUM };
+    const tierHead = t => <span style={{ display: "inline-flex", gap: 5, alignItems: "center" }}><Dot tier={t} />{TIER_LABEL[t]}</span>;
     return (
-        <table style={{ borderCollapse: "collapse" }}>
+        <table style={{ borderCollapse: "separate", borderSpacing: 2 }}>
             <thead>
                 <tr>
-                    <th style={{ ...cell, textAlign: "left", color: C.textFaint, fontWeight: 400 }}>{baseName} ↓ / {candName} →</th>
-                    {TIERS.map(t => <th key={t} style={{ ...cell, color: TIER_COLOUR[t] }}>{TIER_LABEL[t]}</th>)}
+                    <th style={{ ...cell, textAlign: "left", fontWeight: 400, ...muted, fontSize: 11 }}>Baseline ↓ · this version →</th>
+                    {TIERS.map(t => <th key={t} style={{ ...cell, fontWeight: 700, color: MY.darkBlue }}>{tierHead(t)}</th>)}
                 </tr>
             </thead>
             <tbody>
                 {TIERS.map(a => (
                     <tr key={a}>
-                        <td style={{ ...cell, textAlign: "left", color: TIER_COLOUR[a], fontWeight: 700 }}>{TIER_LABEL[a]}</td>
+                        <td style={{ ...cell, textAlign: "left", fontWeight: 700, color: MY.darkBlue }}>{tierHead(a)}</td>
                         {TIERS.map(b => {
                             const v = matrix[a][b];
                             const moved = a !== b && v > 0;
                             const worse = TIER_RANK[b] < TIER_RANK[a];
-                            return <td key={b} style={{ ...cell, color: !v ? C.textFaint : moved ? (worse ? C.critical : C.green) : C.textPrimary, fontWeight: moved ? 700 : 400, background: a === b ? C.white : "transparent" }}>{v}</td>;
+                            return <td key={b} style={{ ...cell, borderRadius: 4, color: v ? MY.darkBlue : MY.darkBlueGrey, fontWeight: moved ? 700 : 400, background: moved ? (worse ? TIER_TINT.red : TIER_TINT.green) : "transparent" }}>{v}</td>;
                         })}
                     </tr>
                 ))}
@@ -215,36 +244,37 @@ function TransitionMatrix({ matrix, baseName, candName }) {
     );
 }
 
-function RowDetail({ row, versions, labelFor }) {
+function RowDetail({ row, versions, labelFor, bigAt }) {
     const [showAll, setShowAll] = useState(false);
-    const base = row.cells[0];
     const candidates = row.cells.slice(1).map((c, i) => ({ c, v: versions[i + 1] })).filter(({ c }) => !c.missing && c.trans);
     return (
-        <div style={{ padding: "12px 0 16px 16px", display: "flex", flexDirection: "column", gap: 18 }}>
-            {candidates.length === 0 && <div style={{ fontSize: 12, color: C.textMuted }}>Add a second version with this {row.id === COMPOSITE_ID ? "score" : "system"} to see tier changes.</div>}
+        <div style={{ padding: "4px 12px 20px 30px", display: "flex", flexDirection: "column", gap: 24 }}>
+            {candidates.length === 0 && <div style={{ fontSize: 12, ...muted }}>Add a second version with this {row.id === COMPOSITE_ID ? "score" : "system"} to see tier changes.</div>}
             {candidates.map(({ c, v }) => {
                 const list = showAll ? c.trans.flipped : c.trans.flipped.slice(0, 15);
                 return (
-                    <div key={v.uid} style={{ display: "flex", gap: 32, flexWrap: "wrap", alignItems: "flex-start" }}>
+                    <div key={v.uid} style={{ display: "flex", gap: 48, flexWrap: "wrap", alignItems: "flex-start" }}>
                         <div>
-                            <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 6 }}>
-                                <strong style={{ color: C.textPrimary }}>{versions[0].name}</strong> → <strong style={{ color: C.textPrimary }}>{v.name}</strong> · {c.trans.matched} matched clients
+                            <div style={{ fontSize: 12, ...muted, marginBottom: 8 }}>
+                                <strong style={{ color: MY.darkBlue }}>{versions[0].name}</strong> to <strong style={{ color: MY.darkBlue }}>{v.name}</strong>, {c.trans.matched} matched clients
                             </div>
-                            <TransitionMatrix matrix={c.trans.matrix} baseName={versions[0].name} candName={v.name} />
+                            <TransitionMatrix matrix={c.trans.matrix} />
                         </div>
-                        <div style={{ minWidth: 260 }}>
-                            <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 6 }}>Clients who changed tier ({c.trans.flipped.length})</div>
-                            {c.trans.flipped.length === 0 ? <div style={{ fontSize: 11, color: C.textFaint }}>None</div> : (
-                                <div style={{ display: "grid", gridTemplateColumns: "auto auto auto", columnGap: 14, rowGap: 2, fontSize: 11, fontFamily: T.mono }}>
+                        <div style={{ minWidth: 280 }}>
+                            <div style={{ fontSize: 12, ...muted, marginBottom: 8 }}>Clients who changed tier ({c.trans.flipped.length})</div>
+                            {c.trans.flipped.length === 0 ? <div style={{ fontSize: 12, ...muted }}>None</div> : (
+                                <div style={{ display: "grid", gridTemplateColumns: "auto auto auto", columnGap: 18, rowGap: 4, fontSize: 12, ...NUM, alignItems: "center" }}>
                                     {list.map(f => [
-                                        <span key={f.pid + "a"} style={{ color: C.textSecond }}>{labelFor(f.pid)}</span>,
-                                        <span key={f.pid + "b"}><span style={{ color: TIER_COLOUR[f.from] }}>{fmtScore(f.before)}</span> → <span style={{ color: TIER_COLOUR[f.to] }}>{fmtScore(f.after)}</span></span>,
-                                        <span key={f.pid + "c"} style={{ color: TIER_RANK[f.to] < TIER_RANK[f.from] ? C.critical : C.green }}>{TIER_LABEL[f.from]} → {TIER_LABEL[f.to]}</span>,
+                                        <span key={f.pid + "a"} style={{ color: MY.darkBlue }}>{labelFor(f.pid)}</span>,
+                                        <span key={f.pid + "b"} style={{ display: "inline-flex", gap: 5, alignItems: "center", color: MY.darkBlue }}>
+                                            <Dot tier={f.from} />{fmtScore(f.before)}<span style={muted}>→</span><Dot tier={f.to} />{fmtScore(f.after)}
+                                        </span>,
+                                        <span key={f.pid + "c"} style={muted}>{TIER_RANK[f.to] < TIER_RANK[f.from] ? <Worse /> : <Better />} {TIER_LABEL[f.from]} to {TIER_LABEL[f.to]}</span>,
                                     ])}
                                 </div>
                             )}
                             {c.trans.flipped.length > 15 && (
-                                <button onClick={() => setShowAll(s => !s)} style={{ marginTop: 6, background: "none", border: "none", padding: 0, color: C.steel, fontSize: 11, cursor: "pointer", textDecoration: "underline" }}>
+                                <button onClick={() => setShowAll(s => !s)} style={{ ...textButton, marginTop: 8 }}>
                                     {showAll ? "Show fewer" : `Show all ${c.trans.flipped.length}`}
                                 </button>
                             )}
@@ -252,26 +282,28 @@ function RowDetail({ row, versions, labelFor }) {
                     </div>
                 );
             })}
-            {row.procs.length > 0 && (
+            {row.procs.length > 0 && versions.length > 1 && (
                 <div>
-                    <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 6 }}>Health areas</div>
-                    <div style={{ display: "grid", gridTemplateColumns: `220px repeat(${versions.length}, minmax(150px, 1fr))`, columnGap: 16, rowGap: 6, alignItems: "center" }}>
-                        {row.procs.map(pr => [
-                            <div key={pr.name} style={{ fontSize: 11, color: C.textSecond }}>{pr.name}</div>,
-                            ...pr.cells.map((pc, i) => (
-                                <div key={pr.name + i}>
-                                    {pc.missing ? <span style={{ fontSize: 10, color: C.textFaint, fontStyle: "italic" }}>Not in this version</span> : pc.dist.n === 0 ? <span style={{ fontSize: 10, color: C.textFaint }}>No scores</span> : (
-                                        <>
-                                            <DistBar pct={pc.dist.pct} height={6} />
-                                            <div style={{ fontSize: 10, fontFamily: T.mono, color: C.textMuted, marginTop: 2 }}>
-                                                {TIERS.map(t => `${t[0].toUpperCase()} ${fmtPct(pc.dist.pct[t])}`).join("  ")}
-                                                {i > 0 && pr.cells[0].dist?.n > 0 && <span style={{ color: C.textFaint }}>{`  (G ${fmtPp(pc.dist.pct.green - pr.cells[0].dist.pct.green)})`}</span>}
-                                            </div>
-                                        </>
-                                    )}
-                                </div>
-                            )),
-                        ])}
+                    <div style={{ fontSize: 12, ...muted, marginBottom: 8 }}>Health areas, compared with {versions[0].name}</div>
+                    <div style={{ display: "grid", gridTemplateColumns: `230px repeat(${versions.length - 1}, minmax(300px, 1fr))`, columnGap: 20, rowGap: 8, alignItems: "center" }}>
+                        {versions.length > 2 && [<div key="h" />, ...versions.slice(1).map(v => <div key={v.uid} style={{ ...eyebrow }}>{v.name}</div>)]}
+                        {row.procs.map(pr => {
+                            const b = pr.cells[0];
+                            return [
+                                <div key={pr.name} style={{ fontSize: 12, color: MY.darkBlue }}>{pr.name}</div>,
+                                ...pr.cells.slice(1).map((pc, i) => (
+                                    <div key={pr.name + i} style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 12 }}>
+                                        {pc.missing ? <span style={{ fontWeight: 700 }}>Not in this version</span>
+                                            : b.missing ? <span style={{ fontWeight: 700 }}>New in this version</span>
+                                            : !pc.dist.n || !b.dist.n ? <span style={muted}>No scores</span>
+                                            : <>
+                                                <TierMove tier="green" from={b.dist.pct.green} to={pc.dist.pct.green} bigAt={bigAt} />
+                                                <TierMove tier="red" from={b.dist.pct.red} to={pc.dist.pct.red} bigAt={bigAt} />
+                                            </>}
+                                    </div>
+                                )),
+                            ];
+                        })}
                     </div>
                 </div>
             )}
@@ -299,60 +331,60 @@ function VersionCard({ v, index, hasBrowserAssoc, onChange, onRemove, onMakeBase
             onChange({ error: err.message });
         } finally { setLoading(false); }
     };
-    const input = { width: "100%", boxSizing: "border-box", padding: "5px 8px", fontSize: 12, border: `1px solid ${C.border}`, borderRadius: 6, background: C.surface, color: C.textPrimary, fontFamily: T.body };
-    const label = { fontSize: 10, color: C.textFaint, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 3 };
+    // Fields inside the card are Light Blue fills on the Serenity card, no borders.
+    const field = { width: "100%", boxSizing: "border-box", padding: "7px 10px", fontSize: 12, fontFamily: FONT, border: "none", borderRadius: 6, background: MY.lightBlue, color: MY.darkBlue };
     const nClients = v.clients ? Object.keys(v.clients).length : 0;
+    const baseline = index === 0;
     return (
-        <div style={{ background: index === 0 ? C.white : C.surface, borderRadius: 10, padding: 14, width: 250, flexShrink: 0, display: "flex", flexDirection: "column", gap: 10, boxShadow: "0 1px 4px rgba(24,55,75,0.06)" }}>
+        <div style={{ background: MY.serenity, borderRadius: 12, padding: 16, width: 264, flexShrink: 0, display: "flex", flexDirection: "column", gap: 14, boxShadow: baseline ? `inset 0 4px 0 ${MY.aquamarine}` : "none" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <span style={{ fontSize: 10, color: index === 0 ? C.steel : C.textFaint, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em" }}>
-                    {index === 0 ? "Baseline" : `Compare ${index}`}
-                </span>
-                <span style={{ display: "flex", gap: 10 }}>
-                    {index > 0 && <button onClick={onMakeBaseline} style={{ background: "none", border: "none", padding: 0, color: C.steel, fontSize: 11, cursor: "pointer" }}>Make baseline</button>}
-                    {canRemove && <button onClick={onRemove} title="Remove this version" style={{ background: "none", border: "none", padding: 0, color: C.textFaint, fontSize: 14, cursor: "pointer", lineHeight: 1 }}>×</button>}
+                <span style={{ ...eyebrow, color: baseline ? MY.darkBlue : MY.darkBlueGrey }}>{baseline ? "Baseline" : `Compare ${index}`}</span>
+                <span style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                    {!baseline && <button onClick={onMakeBaseline} style={textButton}>Make baseline</button>}
+                    {canRemove && <button onClick={onRemove} title="Remove this version" aria-label="Remove this version" style={{ ...textButton, textDecoration: "none", color: MY.darkBlueGrey, fontSize: 18, lineHeight: 1 }}>×</button>}
                 </span>
             </div>
-            <input value={v.name} onChange={e => onChange({ name: e.target.value })} placeholder="Name this version"
-                style={{ ...input, fontSize: 14, fontFamily: T.display, fontWeight: 700, border: "none", padding: "2px 0", background: "transparent" }} />
+            <input className="vc-name" value={v.name} onChange={e => onChange({ name: e.target.value })} placeholder="Name this version" title="Rename this version"
+                style={{ ...field, fontSize: 17, fontWeight: 700, padding: "4px 6px", margin: "-4px -6px", width: "calc(100% + 12px)", background: "transparent" }} />
             <div>
-                <div style={label}>Client data</div>
-                <div onClick={() => fileRef.current?.click()}
+                <div style={{ ...eyebrow, marginBottom: 5 }}>Client data</div>
+                <div onClick={() => fileRef.current?.click()} role="button" tabIndex={0}
+                    onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileRef.current?.click(); } }}
                     onDragOver={e => { e.preventDefault(); setDragOver(true); }}
                     onDragLeave={() => setDragOver(false)}
                     onDrop={e => { e.preventDefault(); setDragOver(false); load(e.dataTransfer.files[0]); }}
-                    style={{ ...input, cursor: "pointer", background: dragOver ? C.iceLight : C.white, border: `1px dashed ${v.error ? C.critical : C.iceMid}`, color: v.clients ? C.textPrimary : C.textMuted }}>
-                    {loading ? "Reading…" : v.clients ? <><span style={{ wordBreak: "break-all" }}>{v.fileName}</span><span style={{ color: C.textFaint }}> · {nClients} client{nClients === 1 ? "" : "s"}</span></> : "Drop a CSV or click to upload"}
+                    style={{ ...field, cursor: "pointer", padding: "12px 10px", background: dragOver ? MY.aquamarine : v.error ? TIER_TINT.red : MY.lightBlue, color: v.clients ? MY.darkBlue : MY.darkBlueGrey }}>
+                    {loading ? "Reading…" : v.clients ? <><span style={{ wordBreak: "break-all", fontWeight: 700 }}>{v.fileName}</span><span style={muted}><br />{nClients} client{nClients === 1 ? "" : "s"}</span></> : "Drop a CSV here or click to upload"}
                 </div>
                 <input ref={fileRef} type="file" accept=".csv,text/csv" style={{ display: "none" }} onChange={e => { load(e.target.files[0]); e.target.value = ""; }} />
-                {v.error && <div style={{ fontSize: 11, color: C.critical, marginTop: 4 }}>{v.error}</div>}
+                {v.error && <div style={{ fontSize: 12, color: MY.darkBlue, marginTop: 6, display: "flex", gap: 6, alignItems: "baseline" }}><Dot tier="red" />{v.error}</div>}
             </div>
             <div>
-                <div style={label}>Associations</div>
-                <select value={v.assocId} onChange={e => onChange({ assocId: e.target.value })} style={input}>
+                <div style={{ ...eyebrow, marginBottom: 5 }}>Associations</div>
+                <select value={v.assocId} onChange={e => onChange({ assocId: e.target.value })} style={field}>
                     {FROZEN.map(a => <option key={a.id} value={a.id}>{a.id} · {a.label}</option>)}
                     {(hasBrowserAssoc || v.assocId === BROWSER_ASSOC) && <option value={BROWSER_ASSOC}>This browser's associations (workbench Associations tab)</option>}
                 </select>
             </div>
             <div>
-                <div style={label}>Weights</div>
-                <div style={{ ...input, display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+                <div style={{ ...eyebrow, marginBottom: 5 }}>Weights</div>
+                <div style={{ ...field, display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
                     <span style={{ wordBreak: "break-all" }}>{weightsLabel(v)}</span>
                     {v.weights
-                        ? <button onClick={() => onChange({ weights: null, weightsError: "" })} title="Go back to default weights" style={{ background: "none", border: "none", padding: 0, color: C.textFaint, fontSize: 13, cursor: "pointer", lineHeight: 1 }}>×</button>
-                        : <button onClick={() => weightsRef.current?.click()} style={{ background: "none", border: "none", padding: 0, color: C.steel, fontSize: 11, cursor: "pointer", whiteSpace: "nowrap" }}>Upload CSV</button>}
+                        ? <button onClick={() => onChange({ weights: null, weightsError: "" })} title="Go back to default weights" aria-label="Go back to default weights" style={{ ...textButton, textDecoration: "none", color: MY.darkBlueGrey, fontSize: 16, lineHeight: 1 }}>×</button>
+                        : <button onClick={() => weightsRef.current?.click()} style={{ ...textButton, whiteSpace: "nowrap" }}>Upload CSV</button>}
                 </div>
                 <input ref={weightsRef} type="file" accept=".csv,text/csv" style={{ display: "none" }} onChange={e => { loadWeights(e.target.files[0]); e.target.value = ""; }} />
-                {v.weightsError && <div style={{ fontSize: 11, color: C.critical, marginTop: 4 }}>{v.weightsError}</div>}
-                {!v.weights && !v.weightsError && <div style={{ fontSize: 10, color: C.textFaint, marginTop: 3 }}>Use a weights CSV from the workbench's profile export.</div>}
+                {v.weightsError && <div style={{ fontSize: 12, color: MY.darkBlue, marginTop: 6, display: "flex", gap: 6, alignItems: "baseline" }}><Dot tier="red" />{v.weightsError}</div>}
+                {!v.weights && !v.weightsError && <div style={{ fontSize: 11, ...muted, marginTop: 5, lineHeight: 1.4 }}>Use a weights CSV from the workbench's profile export.</div>}
             </div>
         </div>
     );
 }
 
-function NumberInput({ value, onChange }) {
-    return <input type="number" min={0} max={100} value={value} onChange={e => onChange(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
-        style={{ width: 46, padding: "2px 4px", fontSize: 11, fontFamily: T.mono, border: `1px solid ${C.border}`, borderRadius: 4, color: C.textPrimary }} />;
+function NumberInput({ value, onChange, label }) {
+    return <input type="number" min={0} max={100} value={value} aria-label={label} onChange={e => onChange(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
+        style={{ ...control, ...NUM, width: 52, padding: "4px 6px" }} />;
 }
 
 // useMemo keyed on a variable-length list of values (compared item by item) plus fixed deps.
@@ -367,10 +399,17 @@ function useStable(items, deps, compute) {
 }
 
 // ─── View ─────────────────────────────────────────────────────────────────────
-export default function VersionCompare({ versions, setVersions, browserSystems, card, sysYellowCutoff, setSysYellowCutoff, sysRedCutoff, setSysRedCutoff, procYellowCutoff, procRedCutoff }) {
+const LEVELS = [
+    { id: "big", title: "Big changes", empty: "No big changes." },
+    { id: "small", title: "Small changes", empty: "No small changes." },
+    { id: "none", title: "No change", empty: "" },
+];
+
+export default function VersionCompare({ versions, setVersions, browserSystems, sysYellowCutoff, setSysYellowCutoff, sysRedCutoff, setSysRedCutoff, procYellowCutoff, procRedCutoff }) {
     const [groupFilter, setGroupFilter] = useState("all");
-    const [sortBy, setSortBy] = useState("default");
-    const [changedOnly, setChangedOnly] = useState(false);
+    // A change is big when the green or red share moves by this many points, or this share of
+    // matched clients changes tier.
+    const [bigAt, setBigAt] = useState(10);
     const [expanded, setExpanded] = useState(() => new Set());
 
     const update = (uid, patch) => setVersions(vs => vs.map(v => v.uid === uid ? { ...v, ...patch } : v));
@@ -430,21 +469,26 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                 }),
             }));
             const base = cells[0];
-            const shift = Math.max(0, ...cells.slice(1).map(c => c.missing || base.missing ? 0
+            const others = cells.slice(1);
+            const shift = Math.max(0, ...others.map(c => c.missing || base.missing ? 0
                 : Math.max(Math.abs(c.dist.pct.green - base.dist.pct.green), Math.abs(c.dist.pct.red - base.dist.pct.red))));
-            const flips = Math.max(0, ...cells.slice(1).map(c => c.trans ? c.trans.worse + c.trans.better : 0));
-            const changed = cells.some(c => c.missing !== cells[0].missing) || shift >= 0.05 || flips > 0;
-            return { ...m, cells, procs, shift, flips, changed };
+            const flips = Math.max(0, ...others.map(c => c.trans ? c.trans.worse + c.trans.better : 0));
+            const flipPct = Math.max(0, ...others.map(c => c.trans?.matched ? ((c.trans.worse + c.trans.better) / c.trans.matched) * 100 : 0));
+            const missingDiff = others.some(c => c.missing !== base.missing);
+            const changed = missingDiff || shift >= 0.05 || flips > 0;
+            return { ...m, cells, procs, shift, flips, flipPct, size: Math.max(shift, flipPct), missingDiff, changed };
         };
         const out = [...meta.values()].map(m => buildRow(m, e => e.result.bySys.get(m.id), sysClassify));
         out.push(buildRow({ id: COMPOSITE_ID, name: "Cancer Score (composite)", group: "cancer", procNames: [] }, e => e.result.composite, compositeTier));
         return out;
     });
 
+    // A system dropping out of (or joining) an association version always counts as big.
+    const levelOf = r => r.missingDiff || r.size >= bigAt ? "big" : r.changed ? "small" : "none";
     const groups = [...new Set(rows.map(r => r.group))];
-    let shown = rows.filter(r => (groupFilter === "all" || r.group === groupFilter) && (!changedOnly || r.changed));
-    if (sortBy === "shift") shown = [...shown].sort((a, b) => b.shift - a.shift || b.flips - a.flips);
-    if (sortBy === "flips") shown = [...shown].sort((a, b) => b.flips - a.flips || b.shift - a.shift);
+    const shown = rows.filter(r => groupFilter === "all" || r.group === groupFilter);
+    const byLevel = Object.fromEntries(LEVELS.map(l => [l.id, shown.filter(r => levelOf(r) === l.id)
+        .sort((a, b) => Number(b.missingDiff) - Number(a.missingDiff) || b.size - a.size)]));
 
     const toggle = id => setExpanded(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
@@ -489,101 +533,129 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
         const base = new Set(Object.keys(ready[0].clients));
         const ids = Object.keys(ready[i].clients);
         const matched = ids.filter(id => base.has(id)).length;
-        return `${matched} of ${ids.length} clients match ${ready[0].name}`;
+        return `${matched} of ${ids.length} clients match`;
     };
 
-    const pill = active => ({ padding: "4px 10px", fontSize: 11, borderRadius: 6, border: "none", cursor: "pointer", fontFamily: T.body, background: active ? C.navy : "transparent", color: active ? C.white : C.textSecond });
-    const colTemplate = `240px repeat(${ready.length}, minmax(190px, 1fr))`;
+    // Segmented control: Serenity track, Dark Blue fill on the active option.
+    const segment = active => ({ padding: "5px 12px", fontSize: 12, borderRadius: 6, border: "none", cursor: "pointer", fontFamily: FONT, background: active ? MY.darkBlue : "transparent", color: active ? MY.white : MY.darkBlue, fontWeight: active ? 700 : 400 });
+    const compare = ready.slice(1);
+    const colTemplate = `260px repeat(${compare.length}, minmax(320px, 1fr))`;
 
-    return (
-        <div style={{ display: "flex", flexDirection: "column", gap: 18, padding: "28px 32px 32px", boxSizing: "border-box" }}>
-            <div>
-                <div style={{ fontFamily: T.display, fontSize: 22, color: C.textPrimary }}>Version Compare</div>
-                <div style={{ fontSize: 12, color: C.textMuted, marginTop: 4, maxWidth: 760, lineHeight: 1.5 }}>
-                    Score the same cohort under different versions and compare how clients spread across the colour tiers.
-                    Each version takes its own client file (that's where reference ranges come from), an association version and a set of weights.
-                    The first version is the baseline. Clients are matched across files by barcode, then test ID, then MY ID.
-                </div>
-            </div>
-
-            <div style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 4, alignItems: "stretch" }}>
-                {versions.map((v, i) => (
-                    <VersionCard key={v.uid} v={v} index={i} hasBrowserAssoc={!!browserSystems}
-                        onChange={patch => update(v.uid, patch)} onRemove={() => remove(v.uid)} onMakeBaseline={() => makeBaseline(v.uid)}
-                        canRemove={versions.length > 1} />
-                ))}
-                <button onClick={addVersion} style={{ width: 120, flexShrink: 0, borderRadius: 10, border: `1px dashed ${C.iceMid}`, background: "transparent", color: C.steel, fontSize: 12, cursor: "pointer", fontFamily: T.body }}>
-                    + Add version
-                </button>
-            </div>
-
-            {ready.length === 0 ? (
-                <div style={{ ...card, color: C.textMuted, fontSize: 13 }}>Upload a client file for the baseline to see results.</div>
-            ) : (
-                <div style={card}>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", marginBottom: 14 }}>
-                        <div style={{ display: "flex", background: C.white, borderRadius: 7, padding: 2 }}>
-                            <button onClick={() => setGroupFilter("all")} style={pill(groupFilter === "all")}>All</button>
-                            {groups.map(g => <button key={g} onClick={() => setGroupFilter(g)} style={pill(groupFilter === g)}>{GROUP_LABELS[g] ?? g}</button>)}
-                        </div>
-                        <label style={{ fontSize: 11, color: C.textSecond, display: "flex", gap: 6, alignItems: "center" }}>
-                            Sort
-                            <select value={sortBy} onChange={e => setSortBy(e.target.value)} style={{ fontSize: 11, padding: "3px 6px", borderRadius: 5, border: `1px solid ${C.border}` }}>
-                                <option value="default">Association order</option>
-                                <option value="shift">Biggest tier shift</option>
-                                <option value="flips">Most clients changing tier</option>
-                            </select>
-                        </label>
-                        <label style={{ fontSize: 11, color: C.textSecond, display: "flex", gap: 5, alignItems: "center", cursor: "pointer" }}>
-                            <input type="checkbox" checked={changedOnly} onChange={e => setChangedOnly(e.target.checked)} /> Only rows that changed
-                        </label>
-                        <span style={{ fontSize: 11, color: C.textMuted, display: "flex", gap: 6, alignItems: "center" }}>
-                            System tiers: green ≥ <NumberInput value={sysYellowCutoff} onChange={setSysYellowCutoff} /> red &lt; <NumberInput value={sysRedCutoff} onChange={setSysRedCutoff} />
-                            <span style={{ color: C.textFaint }}>· Cancer Score uses its own {CANCER_CLASSIFICATIONS.map(c => c.min).filter(Boolean).join("/")} scale</span>
-                        </span>
-                        <span style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
-                            <button onClick={exportSummary} style={{ padding: "5px 10px", fontSize: 11, borderRadius: 6, border: `1px solid ${C.border}`, background: C.surface, color: C.textSecond, cursor: "pointer" }}>Export summary CSV</button>
-                            <button onClick={exportClients} style={{ padding: "5px 10px", fontSize: 11, borderRadius: 6, border: `1px solid ${C.border}`, background: C.surface, color: C.textSecond, cursor: "pointer" }}>Export client scores CSV</button>
+    const renderRow = r => {
+        const open = expanded.has(r.id);
+        return (
+            <div key={r.id} style={{ background: open ? MY.tint : "transparent", borderRadius: 8 }}>
+                <div onClick={() => toggle(r.id)} role="button" tabIndex={0} aria-expanded={open}
+                    onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(r.id); } }}
+                    className="vc-row"
+                    style={{ display: "grid", gridTemplateColumns: colTemplate, columnGap: 24, padding: "12px", cursor: "pointer", alignItems: "center", borderRadius: 8 }}>
+                    <div style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
+                        <span aria-hidden style={{ color: MY.blueGrey, width: 10 }}>{open ? "▾" : "▸"}</span>
+                        <span>
+                            <span style={{ fontSize: 14, color: MY.darkBlue, fontWeight: r.id === COMPOSITE_ID ? 700 : 400 }}>{r.name}</span>
+                            {groupFilter === "all" && <span style={{ display: "block", fontSize: 11, ...muted, marginTop: 2 }}>{GROUP_LABELS[r.group] ?? r.group}</span>}
                         </span>
                     </div>
+                    {r.cells.slice(1).map((c, i) => <ChangeCell key={i} base={r.cells[0]} cell={c} bigAt={bigAt} />)}
+                </div>
+                {open && <RowDetail row={r} versions={ready} labelFor={labelFor} bigAt={bigAt} />}
+            </div>
+        );
+    };
 
-                    <div style={{ overflowX: "auto" }}>
-                        <div style={{ minWidth: 240 + ready.length * 200 }}>
-                            {/* Column headers */}
-                            <div style={{ display: "grid", gridTemplateColumns: colTemplate, columnGap: 16, padding: "0 0 8px", borderBottom: `1px solid ${C.border}` }}>
-                                <div />
-                                {ready.map((v, i) => (
-                                    <div key={v.uid}>
-                                        <div style={{ fontSize: 13, fontWeight: 700, color: C.textPrimary }}>{v.name || `Version ${i + 1}`}{i === 0 && <span style={{ fontSize: 10, color: C.steel, fontWeight: 400 }}> · baseline</span>}</div>
-                                        <div style={{ fontSize: 10, color: C.textFaint, marginTop: 2 }}>{assocLabel(v)} · {weightsLabel(v)}</div>
-                                        {i > 0 && <div style={{ fontSize: 10, color: C.textFaint }}>{matchNote(i)}</div>}
+    return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 48, padding: "40px 40px 64px", boxSizing: "border-box", fontFamily: FONT, color: MY.darkBlue }}>
+            <header>
+                <h1 style={{ fontSize: 28, fontWeight: 900, color: MY.darkBlue, letterSpacing: "-0.01em" }}>Version Compare</h1>
+                <p style={{ fontSize: 14, ...muted, marginTop: 8, maxWidth: 760, lineHeight: 1.6 }}>
+                    Score the same cohort under different versions and see which scores move clients between colour tiers.
+                    Each version takes its own client file (that's where reference ranges come from), an association version and a set of weights.
+                    Every version is compared with the baseline. Clients are matched across files by barcode, then test ID, then MY ID.
+                </p>
+            </header>
+
+            <section>
+                <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 14 }}>Versions</h2>
+                <div style={{ display: "flex", gap: 16, overflowX: "auto", paddingBottom: 4, alignItems: "stretch" }}>
+                    {versions.map((v, i) => (
+                        <VersionCard key={v.uid} v={v} index={i} hasBrowserAssoc={!!browserSystems}
+                            onChange={patch => update(v.uid, patch)} onRemove={() => remove(v.uid)} onMakeBaseline={() => makeBaseline(v.uid)}
+                            canRemove={versions.length > 1} />
+                    ))}
+                    <button onClick={addVersion} style={{ width: 132, flexShrink: 0, borderRadius: 12, border: "none", background: MY.tint, color: MY.darkBlue, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: FONT }}>
+                        + Add version
+                    </button>
+                </div>
+            </section>
+
+            <section>
+                <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}>What changed</h2>
+                {ready.length === 0 ? (
+                    <p style={{ fontSize: 14, ...muted }}>Upload a client file for the baseline to get started.</p>
+                ) : compare.length === 0 ? (
+                    <p style={{ fontSize: 14, ...muted }}>Upload a client file for a second version to see what changes.</p>
+                ) : (
+                    <>
+                        <p style={{ fontSize: 13, ...muted, marginBottom: 20, maxWidth: 760, lineHeight: 1.6 }}>
+                            The bar shows the share of clients who moved to a worse tier (left) or a better tier (right) compared with {ready[0].name}.
+                        </p>
+
+                        {/* Summary tiles: the one place cards are used for results. */}
+                        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
+                            {LEVELS.map(l => (
+                                <a key={l.id} href={`#vc-${l.id}`} style={{ background: l.id === "big" && byLevel.big.length ? MY.darkBlue : MY.serenity, color: l.id === "big" && byLevel.big.length ? MY.white : MY.darkBlue, borderRadius: 12, padding: "16px 20px", minWidth: 170, textDecoration: "none" }}>
+                                    <div style={{ fontSize: 32, fontWeight: 900, ...NUM, lineHeight: 1 }}>{byLevel[l.id].length}</div>
+                                    <div style={{ fontSize: 13, marginTop: 6 }}>{l.title}</div>
+                                </a>
+                            ))}
+                        </div>
+
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center", marginBottom: 12 }}>
+                            <div role="group" aria-label="Filter by group" style={{ display: "flex", background: MY.serenity, borderRadius: 8, padding: 3 }}>
+                                <button onClick={() => setGroupFilter("all")} style={segment(groupFilter === "all")}>All</button>
+                                {groups.map(g => <button key={g} onClick={() => setGroupFilter(g)} style={segment(groupFilter === g)}>{GROUP_LABELS[g] ?? g}</button>)}
+                            </div>
+                            <span style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
+                                <button onClick={exportSummary} style={secondaryButton}>Export summary CSV</button>
+                                <button onClick={exportClients} style={secondaryButton}>Export client scores CSV</button>
+                            </span>
+                        </div>
+                        <div style={{ fontSize: 12, ...muted, display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginBottom: 32 }}>
+                            Big change: a move of <NumberInput value={bigAt} onChange={v => setBigAt(Math.max(1, v))} label="Big change threshold" /> points or more in the green or red share, or that share of clients changing tier.
+                            <span style={{ marginLeft: 12 }}>System tiers: green from</span> <NumberInput value={sysYellowCutoff} onChange={setSysYellowCutoff} label="Green from" />
+                            red below <NumberInput value={sysRedCutoff} onChange={setSysRedCutoff} label="Red below" />
+                            <span>(Cancer Score uses its own {CANCER_CLASSIFICATIONS.map(c => c.min).filter(Boolean).join("/")} scale.)</span>
+                        </div>
+
+                        <div style={{ overflowX: "auto" }}>
+                            <div style={{ minWidth: 260 + compare.length * 344 }}>
+                                {/* Column headers: the one rule on the page sits under this row. */}
+                                <div style={{ display: "grid", gridTemplateColumns: colTemplate, columnGap: 24, padding: "0 12px 12px", borderBottom: `1px solid ${MY.rule}` }}>
+                                    <div />
+                                    {compare.map((v, i) => (
+                                        <div key={v.uid}>
+                                            <div style={{ fontSize: 15, fontWeight: 700, color: MY.darkBlue }}>{v.name || `Version ${i + 2}`} <span style={{ fontSize: 12, fontWeight: 400, ...muted }}>vs {ready[0].name}</span></div>
+                                            <div style={{ fontSize: 11, ...muted, marginTop: 3, lineHeight: 1.4 }}>{assocLabel(v)} · {weightsLabel(v)} · {matchNote(i + 1)}</div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {LEVELS.map(l => (
+                                    <div key={l.id} id={`vc-${l.id}`} style={{ scrollMarginTop: 72 }}>
+                                        <h3 style={{ fontSize: 16, fontWeight: 700, padding: "32px 12px 8px", display: "flex", gap: 8, alignItems: "baseline" }}>
+                                            {l.title} <span style={{ fontSize: 13, fontWeight: 400, ...muted, ...NUM }}>{byLevel[l.id].length}</span>
+                                        </h3>
+                                        {byLevel[l.id].length === 0 ? <p style={{ fontSize: 13, ...muted, padding: "0 12px" }}>{l.empty}</p>
+                                            : l.id === "none"
+                                                ? <p style={{ fontSize: 13, ...muted, padding: "0 12px", lineHeight: 1.7, maxWidth: 900 }}>{byLevel.none.map(r => r.name).join(", ")}</p>
+                                                : byLevel[l.id].map(renderRow)}
                                     </div>
                                 ))}
                             </div>
-
-                            {shown.length === 0 && <div style={{ fontSize: 12, color: C.textMuted, padding: "14px 0" }}>No rows changed between these versions.</div>}
-                            {shown.map((r, idx) => {
-                                const prev = shown[idx - 1];
-                                const groupHeader = sortBy === "default" && groupFilter === "all" && (!prev || prev.group !== r.group);
-                                const open = expanded.has(r.id);
-                                return (
-                                    <div key={r.id}>
-                                        {groupHeader && <div style={{ fontSize: 10, color: C.textFaint, textTransform: "uppercase", letterSpacing: "0.12em", padding: "16px 0 4px" }}>{GROUP_LABELS[r.group] ?? r.group}</div>}
-                                        <div onClick={() => toggle(r.id)} style={{ display: "grid", gridTemplateColumns: colTemplate, columnGap: 16, padding: "10px 0", cursor: "pointer", alignItems: "start", background: open ? C.white : "transparent" }}>
-                                            <div style={{ fontSize: 12, color: C.textPrimary, display: "flex", gap: 6 }}>
-                                                <span style={{ color: C.textFaint, width: 10 }}>{open ? "▾" : "▸"}</span>
-                                                <span style={{ fontWeight: r.id === COMPOSITE_ID ? 700 : 400 }}>{r.name}</span>
-                                            </div>
-                                            {r.cells.map((c, i) => <DistCell key={i} dist={c.dist} missing={c.missing} base={i > 0 && !r.cells[0].missing ? r.cells[0].dist : null} trans={c.trans} />)}
-                                        </div>
-                                        {open && <RowDetail row={r} versions={ready} labelFor={labelFor} />}
-                                    </div>
-                                );
-                            })}
                         </div>
-                    </div>
-                </div>
-            )}
+                    </>
+                )}
+            </section>
         </div>
     );
 }
