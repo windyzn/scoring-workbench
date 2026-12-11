@@ -18,6 +18,10 @@ export const TIER_FILL = { green: "#8CCFCF", yellow: "#D8C5AB", red: "#B97070" }
 // Lighter versions for cell backgrounds behind Dark Blue numbers.
 export const TIER_TINT = { green: "rgba(140,207,207,0.45)", yellow: "rgba(216,197,171,0.5)", red: "rgba(185,112,112,0.28)" };
 
+// One content width for every part of the page (nav, header, versions band, results), so
+// nothing is half width while something else is full width.
+export const WRAP = { width: "100%", maxWidth: 1440, margin: "0 auto", padding: "0 40px", boxSizing: "border-box" };
+
 export const FONT = "'Mabry Pro', 'Lato', sans-serif";
 // Numbers line up in columns with tabular figures.
 export const NUM = { fontFamily: FONT, fontVariantNumeric: "tabular-nums" };

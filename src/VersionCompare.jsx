@@ -9,7 +9,7 @@
 // The first version is the baseline. Every other version is compared with it: change in each
 // tier's share of the cohort, and tier flips for clients present in both files.
 import { useState, useRef } from "react";
-import { MY, TIER_FILL, TIER_TINT, FONT, NUM } from "./compare/design.js";
+import { MY, TIER_FILL, TIER_TINT, FONT, NUM, WRAP } from "./compare/design.js";
 import {
     parseCSV, buildClients, isAdminPortalFormat, buildClientFromAdminPortal,
     computeSystem, computeCancerDomain, withDbMarkerNames, parseWeightRows,
@@ -165,15 +165,15 @@ const Better = () => <span aria-hidden style={{ color: MY.blueGrey }}>▲</span>
 
 // Share of matched clients who moved to a worse tier (left of centre) or a better one (right).
 // Every row's bar shares the same centre, so big moves stand out when you scan down the page.
-function FlipBar({ trans, width = 200 }) {
-    const half = width / 2;
-    const w = n => trans.matched ? Math.max(n ? 2 : 0, (n / trans.matched) * half) : 0;
+function FlipBar({ trans }) {
+    // Widths are a share of the column, so every row in a column uses the same scale and centre.
+    const w = n => trans.matched ? `max(${n ? 2 : 0}px, ${(n / trans.matched) * 50}%)` : 0;
     return (
-        <div aria-hidden style={{ position: "relative", width, height: 10, flexShrink: 0 }}>
+        <div aria-hidden style={{ position: "relative", flex: "1 1 160px", minWidth: 160, height: 10 }}>
             <div style={{ position: "absolute", inset: "3px 0", background: MY.serenity, borderRadius: 2 }} />
-            <div style={{ position: "absolute", top: 0, bottom: 0, right: half, width: w(trans.worse), background: TIER_FILL.red, borderRadius: "2px 0 0 2px" }} />
-            <div style={{ position: "absolute", top: 0, bottom: 0, left: half, width: w(trans.better), background: TIER_FILL.green, borderRadius: "0 2px 2px 0" }} />
-            <div style={{ position: "absolute", top: -2, bottom: -2, left: half - 0.5, width: 1, background: MY.darkBlueGrey }} />
+            <div style={{ position: "absolute", top: 0, bottom: 0, right: "50%", width: w(trans.worse), background: TIER_FILL.red, borderRadius: "2px 0 0 2px" }} />
+            <div style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: w(trans.better), background: TIER_FILL.green, borderRadius: "0 2px 2px 0" }} />
+            <div style={{ position: "absolute", top: -2, bottom: -2, left: "calc(50% - 0.5px)", width: 1, background: MY.darkBlueGrey }} />
         </div>
     );
 }
@@ -202,9 +202,9 @@ function ChangeCell({ base, cell, bigAt }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <div style={{ display: "flex", gap: 12, alignItems: "center", fontSize: 13, color: MY.darkBlue }}>
                 <FlipBar trans={t} />
-                {t.matched === 0 ? <span style={muted}>No matched clients</span>
-                    : flips === 0 ? <span style={muted}>No one changed tier</span>
-                    : <span style={{ display: "flex", gap: 12, ...NUM }}>
+                {t.matched === 0 ? <span style={{ ...muted, minWidth: 150 }}>No matched clients</span>
+                    : flips === 0 ? <span style={{ ...muted, minWidth: 150 }}>No one changed tier</span>
+                    : <span style={{ display: "flex", gap: 12, ...NUM, flex: "0 0 auto", minWidth: 150 }}>
                         {t.worse > 0 && <span style={{ fontWeight: 700 }}><Worse /> {t.worse} worse</span>}
                         {t.better > 0 && <span style={{ fontWeight: 700 }}><Better /> {t.better} better</span>}
                     </span>}
@@ -331,12 +331,12 @@ function VersionCard({ v, index, hasBrowserAssoc, onChange, onRemove, onMakeBase
             onChange({ error: err.message });
         } finally { setLoading(false); }
     };
-    // Fields inside the card are Light Blue fills on the Serenity card, no borders.
-    const field = { width: "100%", boxSizing: "border-box", padding: "7px 10px", fontSize: 12, fontFamily: FONT, border: "none", borderRadius: 6, background: MY.lightBlue, color: MY.darkBlue };
+    // Cards are Light Blue on the Serenity band; fields inside are Serenity fills, no borders.
+    const field = { width: "100%", boxSizing: "border-box", padding: "7px 10px", fontSize: 12, fontFamily: FONT, border: "none", borderRadius: 6, background: MY.serenity, color: MY.darkBlue };
     const nClients = v.clients ? Object.keys(v.clients).length : 0;
     const baseline = index === 0;
     return (
-        <div style={{ background: MY.serenity, borderRadius: 12, padding: 16, width: 264, flexShrink: 0, display: "flex", flexDirection: "column", gap: 14, boxShadow: baseline ? `inset 0 4px 0 ${MY.aquamarine}` : "none" }}>
+        <div style={{ background: MY.lightBlue, borderRadius: 12, padding: 16, flex: "1 1 264px", minWidth: 264, display: "flex", flexDirection: "column", gap: 14, boxShadow: baseline ? `inset 0 4px 0 ${MY.aquamarine}` : "none" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <span style={{ ...eyebrow, color: baseline ? MY.darkBlue : MY.darkBlueGrey }}>{baseline ? "Baseline" : `Compare ${index}`}</span>
                 <span style={{ display: "flex", gap: 12, alignItems: "center" }}>
@@ -353,7 +353,7 @@ function VersionCard({ v, index, hasBrowserAssoc, onChange, onRemove, onMakeBase
                     onDragOver={e => { e.preventDefault(); setDragOver(true); }}
                     onDragLeave={() => setDragOver(false)}
                     onDrop={e => { e.preventDefault(); setDragOver(false); load(e.dataTransfer.files[0]); }}
-                    style={{ ...field, cursor: "pointer", padding: "12px 10px", background: dragOver ? MY.aquamarine : v.error ? TIER_TINT.red : MY.lightBlue, color: v.clients ? MY.darkBlue : MY.darkBlueGrey }}>
+                    style={{ ...field, cursor: "pointer", padding: "12px 10px", background: dragOver ? MY.aquamarine : v.error ? TIER_TINT.red : MY.serenity, color: v.clients ? MY.darkBlue : MY.darkBlueGrey }}>
                     {loading ? "Reading…" : v.clients ? <><span style={{ wordBreak: "break-all", fontWeight: 700 }}>{v.fileName}</span><span style={muted}><br />{nClients} client{nClients === 1 ? "" : "s"}</span></> : "Drop a CSV here or click to upload"}
                 </div>
                 <input ref={fileRef} type="file" accept=".csv,text/csv" style={{ display: "none" }} onChange={e => { load(e.target.files[0]); e.target.value = ""; }} />
@@ -564,31 +564,34 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
     };
 
     return (
-        <div style={{ display: "flex", flexDirection: "column", gap: 48, padding: "40px 40px 64px", boxSizing: "border-box", fontFamily: FONT, color: MY.darkBlue }}>
-            <header>
+        <div style={{ fontFamily: FONT, color: MY.darkBlue }}>
+            <header style={{ ...WRAP, paddingTop: 40, paddingBottom: 40 }}>
                 <h1 style={{ fontSize: 28, fontWeight: 900, color: MY.darkBlue, letterSpacing: "-0.01em" }}>Version Compare</h1>
-                <p style={{ fontSize: 14, ...muted, marginTop: 8, maxWidth: 760, lineHeight: 1.6 }}>
+                <p style={{ fontSize: 14, ...muted, marginTop: 8, lineHeight: 1.6 }}>
                     Score the same cohort under different versions and see which scores move clients between colour tiers.
                     Each version takes its own client file (that's where reference ranges come from), an association version and a set of weights.
                     Every version is compared with the baseline. Clients are matched across files by barcode, then test ID, then MY ID.
                 </p>
             </header>
 
-            <section>
+            {/* The one background band on the page: it sets the inputs apart from the results. */}
+            <section style={{ background: MY.serenity, padding: "32px 0 40px" }}>
+                <div style={WRAP}>
                 <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 14 }}>Versions</h2>
-                <div style={{ display: "flex", gap: 16, overflowX: "auto", paddingBottom: 4, alignItems: "stretch" }}>
+                <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "stretch" }}>
                     {versions.map((v, i) => (
                         <VersionCard key={v.uid} v={v} index={i} hasBrowserAssoc={!!browserSystems}
                             onChange={patch => update(v.uid, patch)} onRemove={() => remove(v.uid)} onMakeBaseline={() => makeBaseline(v.uid)}
                             canRemove={versions.length > 1} />
                     ))}
-                    <button onClick={addVersion} style={{ width: 132, flexShrink: 0, borderRadius: 12, border: "none", background: MY.tint, color: MY.darkBlue, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: FONT }}>
+                    <button onClick={addVersion} style={{ flex: "0 0 140px", minHeight: 120, borderRadius: 12, border: "none", background: "rgba(246,252,255,0.55)", color: MY.darkBlue, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: FONT }}>
                         + Add version
                     </button>
                 </div>
+                </div>
             </section>
 
-            <section>
+            <section style={{ ...WRAP, paddingTop: 48, paddingBottom: 64 }}>
                 <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}>What changed</h2>
                 {ready.length === 0 ? (
                     <p style={{ fontSize: 14, ...muted }}>Upload a client file for the baseline to get started.</p>
@@ -596,14 +599,14 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                     <p style={{ fontSize: 14, ...muted }}>Upload a client file for a second version to see what changes.</p>
                 ) : (
                     <>
-                        <p style={{ fontSize: 13, ...muted, marginBottom: 20, maxWidth: 760, lineHeight: 1.6 }}>
+                        <p style={{ fontSize: 13, ...muted, marginBottom: 20, lineHeight: 1.6 }}>
                             The bar shows the share of clients who moved to a worse tier (left) or a better tier (right) compared with {ready[0].name}.
                         </p>
 
                         {/* Summary tiles: the one place cards are used for results. */}
-                        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 24 }}>
                             {LEVELS.map(l => (
-                                <a key={l.id} href={`#vc-${l.id}`} style={{ background: l.id === "big" && byLevel.big.length ? MY.darkBlue : MY.serenity, color: l.id === "big" && byLevel.big.length ? MY.white : MY.darkBlue, borderRadius: 12, padding: "16px 20px", minWidth: 170, textDecoration: "none" }}>
+                                <a key={l.id} href={`#vc-${l.id}`} style={{ background: l.id === "big" && byLevel.big.length ? MY.darkBlue : MY.serenity, color: l.id === "big" && byLevel.big.length ? MY.white : MY.darkBlue, borderRadius: 12, padding: "16px 20px", textDecoration: "none" }}>
                                     <div style={{ fontSize: 32, fontWeight: 900, ...NUM, lineHeight: 1 }}>{byLevel[l.id].length}</div>
                                     <div style={{ fontSize: 13, marginTop: 6 }}>{l.title}</div>
                                 </a>
@@ -647,7 +650,7 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                                         </h3>
                                         {byLevel[l.id].length === 0 ? <p style={{ fontSize: 13, ...muted, padding: "0 12px" }}>{l.empty}</p>
                                             : l.id === "none"
-                                                ? <p style={{ fontSize: 13, ...muted, padding: "0 12px", lineHeight: 1.7, maxWidth: 900 }}>{byLevel.none.map(r => r.name).join(", ")}</p>
+                                                ? <p style={{ fontSize: 13, ...muted, padding: "0 12px", lineHeight: 1.7 }}>{byLevel.none.map(r => r.name).join(", ")}</p>
                                                 : byLevel[l.id].map(renderRow)}
                                     </div>
                                 ))}
