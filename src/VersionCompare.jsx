@@ -182,7 +182,7 @@ function FlipBar({ trans }) {
 function TierMove({ tier, from, to, bigAt }) {
     const big = Math.abs(to - from) >= bigAt;
     return (
-        <span style={{ display: "inline-flex", gap: 4, alignItems: "center", ...NUM, color: big ? MY.darkBlue : MY.darkBlueGrey, fontWeight: big ? 700 : 400 }}>
+        <span style={{ display: "inline-flex", gap: 4, alignItems: "center", ...NUM, color: big ? MY.darkBlue : MY.darkBlueGrey, fontWeight: big ? 500 : 400 }}>
             <Dot tier={tier} />{TIER_LABEL[tier]} {fmtPct(from)} → {fmtPct(to)}
         </span>
     );
@@ -391,7 +391,7 @@ function VersionCard({ v, index, hasBrowserAssoc, onChange, onRemove, onMakeBase
 
 function NumberInput({ value, onChange, label }) {
     return <input type="number" min={0} max={100} value={value} aria-label={label} onChange={e => onChange(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
-        style={{ ...control, ...NUM, width: 52, padding: "4px 8px" }} />;
+        style={{ ...control, ...NUM, background: MY.lightBlue, width: 52, padding: "4px 8px" }} />;
 }
 
 // useMemo keyed on a variable-length list of values (compared item by item) plus fixed deps.
@@ -543,8 +543,8 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
         return `${matched} of ${ids.length} clients match`;
     };
 
-    // Group filter: plain text options, Serenity fill on the active one.
-    const segment = active => ({ padding: "4px 12px", fontSize: 12, borderRadius: 8, border: "none", cursor: "pointer", fontFamily: FONT, background: active ? MY.serenity : "transparent", color: MY.darkBlue, fontWeight: active ? 700 : 400 });
+    // Group filter: plain text options; the active one is Dark Blue, since it sits on the Serenity controls panel.
+    const segment = active => ({ padding: "4px 12px", fontSize: 12, borderRadius: 8, border: "none", cursor: "pointer", fontFamily: FONT, background: active ? MY.darkBlue : "transparent", color: active ? MY.white : MY.darkBlue, fontWeight: active ? 500 : 400 });
     const compare = ready.slice(1);
     const colTemplate = `260px repeat(${compare.length}, minmax(320px, 1fr))`;
 
@@ -559,7 +559,7 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                     <div style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
                         <span aria-hidden style={{ color: MY.blueGrey, width: 10 }}>{open ? "▾" : "▸"}</span>
                         <span>
-                            <span style={{ fontSize: 14, color: MY.darkBlue, fontWeight: r.id === COMPOSITE_ID ? 700 : 400 }}>{r.name}</span>
+                            <span style={{ fontSize: 14, color: MY.darkBlue, fontWeight: r.id === COMPOSITE_ID ? 500 : 400 }}>{r.name}</span>
                             {groupFilter === "all" && <span style={{ display: "block", fontSize: 11, ...muted, marginTop: 4 }}>{GROUP_LABELS[r.group] ?? r.group}</span>}
                         </span>
                     </div>
@@ -620,33 +620,37 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                             ))}
                         </div>
 
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center", marginBottom: 12 }}>
-                            <div role="group" aria-label="Filter by group" style={{ display: "flex", gap: 4 }}>
-                                <button onClick={() => setGroupFilter("all")} style={segment(groupFilter === "all")}>All</button>
-                                {groups.map(g => <button key={g} onClick={() => setGroupFilter(g)} style={segment(groupFilter === g)}>{GROUP_LABELS[g] ?? g}</button>)}
+                        {/* Controls panel (Serenity, like the Versions panel). Inside it, fills step to Light Blue
+                            or Dark Blue, and one rule separates the filter row from the settings. */}
+                        <div style={{ background: MY.serenity, borderRadius: 12, padding: "16px 24px", marginBottom: 32 }}>
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "center", paddingBottom: 16 }}>
+                                <div role="group" aria-label="Filter by group" style={{ display: "flex", gap: 4 }}>
+                                    <button onClick={() => setGroupFilter("all")} style={segment(groupFilter === "all")}>All</button>
+                                    {groups.map(g => <button key={g} onClick={() => setGroupFilter(g)} style={segment(groupFilter === g)}>{GROUP_LABELS[g] ?? g}</button>)}
+                                </div>
+                                <span style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
+                                    <button onClick={exportSummary} style={{ ...secondaryButton, background: MY.lightBlue }}>Export summary CSV</button>
+                                    <button onClick={exportClients} style={{ ...secondaryButton, background: MY.lightBlue }}>Export client scores CSV</button>
+                                </span>
                             </div>
-                            <span style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
-                                <button onClick={exportSummary} style={secondaryButton}>Export summary CSV</button>
-                                <button onClick={exportClients} style={secondaryButton}>Export client scores CSV</button>
-                            </span>
-                        </div>
-                        <div style={{ fontSize: 12, ...muted, display: "flex", flexDirection: "column", gap: 8, marginBottom: 32 }}>
-                            <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                                Count a change as big from <NumberInput value={bigAt} onChange={v => setBigAt(Math.max(1, v))} label="Big change threshold" />
-                                (points of green or red share, or percent of clients changing tier).
-                            </span>
-                            <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                                System tiers: green from <NumberInput value={sysYellowCutoff} onChange={setSysYellowCutoff} label="Green from" />
-                                red below <NumberInput value={sysRedCutoff} onChange={setSysRedCutoff} label="Red below" />
-                                Cancer Score uses its own {CANCER_CLASSIFICATIONS.map(c => c.min).filter(Boolean).join("/")} scale.
-                            </span>
+                            <div style={{ fontSize: 12, ...muted, display: "flex", flexDirection: "column", gap: 8, paddingTop: 16, borderTop: `1px solid ${MY.rule}` }}>
+                                <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                                    Count a change as big from <NumberInput value={bigAt} onChange={v => setBigAt(Math.max(1, v))} label="Big change threshold" />
+                                    (points of green or red share, or percent of clients changing tier).
+                                </span>
+                                <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                                    System tiers: green from <NumberInput value={sysYellowCutoff} onChange={setSysYellowCutoff} label="Green from" />
+                                    red below <NumberInput value={sysRedCutoff} onChange={setSysRedCutoff} label="Red below" />
+                                    Cancer Score uses its own {CANCER_CLASSIFICATIONS.map(c => c.min).filter(Boolean).join("/")} scale.
+                                </span>
+                            </div>
                         </div>
 
                         <div style={{ overflowX: "auto" }}>
                             <div style={{ minWidth: 260 + compare.length * 344 }}>
                                 {/* Column headers: the one rule on the page sits under this row. */}
                                 <div style={{ display: "grid", gridTemplateColumns: colTemplate, columnGap: 24, padding: "0 12px 12px", borderBottom: `1px solid ${MY.rule}` }}>
-                                    <div />
+                                    <div style={{ ...eyebrow, alignSelf: "end" }}>Score</div>
                                     {compare.map((v, i) => (
                                         <div key={v.uid}>
                                             <div style={{ fontSize: 15, fontWeight: 500, color: MY.darkBlue }}>{v.name || `Version ${i + 2}`} <span style={{ fontSize: 12, fontWeight: 400, ...muted }}>vs {ready[0].name}</span></div>
