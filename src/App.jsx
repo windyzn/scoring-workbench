@@ -13,9 +13,8 @@ import {
     effectiveWeight, findMarker, findMarkerKey, isAdminPortalFormat, markerId, markerIndexCache,
     markerKey, normName, normalizeSex, parseAge, parseCSV, procColour,
     procZone, rygBreakdown, sameMarker, scoreBM, stats, wavg,
-    withDbMarkerNames,
+    withDbMarkerNames, parseWeightRows,
 } from "./scoring.js";
-import VersionCompare, { makeVersion } from "./VersionCompare.jsx";
 
 const CANCER_SYSTEMS = CANCER_MAP.map(withDbMarkerNames);
 
@@ -1507,8 +1506,6 @@ export default function App() {
     const [profiles, setProfiles] = useState([makeProfile("default", "Default")]);
     const [activeProfileId, setActiveProfileId] = useState("default");
     const [compareIds, setCompareIds] = useState([]);
-    // Version Compare versions live here so they survive switching views (not saved: they hold uploaded files).
-    const [compareVersions, setCompareVersions] = useState(() => [makeVersion(1, "default"), makeVersion(2, "default")]);
     const [saveModal, setSaveModal] = useState(false);
     const [profileModal, setProfileModal] = useState(false);
     const [newName, setNewName] = useState("");
@@ -1804,31 +1801,7 @@ export default function App() {
         const r = new FileReader();
         r.onload = e => {
             try {
-                const rows = parseCSV(e.target.result);
-                const newBioWeights = {};
-                const newProcWeights = {};
-                rows.forEach(row => {
-                    const cat = (row["category"] ?? "").trim().toLowerCase();
-                    const itemName = (row["item_name"] ?? "").trim();
-                    // Biomarkers: the MYCO ID picks the marker; the name is only a fallback.
-                    const mycoId = (row["myco_id"] ?? "").trim();
-                    const name = cat === "biomarker_weight" ? (MARKER_NAMES[mycoId] ?? dbMarkerName(itemName)) : itemName;
-                    const color = (row["color"] ?? "red").trim().toLowerCase();
-                    const level = (row["level"] ?? "both").trim().toLowerCase();
-                    const val = parseFloat(row["value"] ?? "1");
-                    const ref = (row["references"] ?? "").trim();
-                    if (!name || isNaN(val)) return;
-                    if (cat === "biomarker_weight") {
-                        const sysId = (row["health_system_id"] ?? row["system_id"] ?? row["health_area_id"] ?? "").trim();
-                        const nsKey = sysId ? `${sysId}::${name}` : name;
-                        newBioWeights[nsKey] = { weight: val, color, level, ref };
-                    } else if (cat === "health_area_weight" || cat === "process_weight") {
-                        // "process_weight" accepted for backward compatibility with exports from before the terminology update
-                        newProcWeights[name] = { weight: val, color: color || "red", ref };
-                    }
-                });
-                if (!Object.keys(newBioWeights).length && !Object.keys(newProcWeights).length)
-                    throw new Error("No valid weight rows found.");
+                const { bioWeights: newBioWeights, procWeights: newProcWeights } = parseWeightRows(parseCSV(e.target.result));
                 const id = `p_${Date.now()}`;
                 setProfiles(prev => [...prev, {
                     ...makeProfile(id, profileName),
@@ -1967,7 +1940,7 @@ export default function App() {
                 <div style={{ width: 1, height: 20, background: "#ffffff22" }} />
                 <span style={{ fontSize: 10, color: C.iceLight, letterSpacing: "0.18em", textTransform: "uppercase" }}>Scoring Workbench</span>
                 <div data-tutorial="view-toggle" style={{ display: "flex", background: "#1a3e55", borderRadius: 6, padding: 2, marginLeft: 8 }}>
-                    {[["client", "Adjust Weighting"], ["aggregate", "Aggregate Statistics"], ["compare", "Version Compare"], ["associations", "Associations"]].map(([v, l]) => (
+                    {[["client", "Adjust Weighting"], ["aggregate", "Aggregate Statistics"], ["associations", "Associations"]].map(([v, l]) => (
                         <button key={v} onClick={() => {
                             // If Default profile has unsaved changes and user is heading to Aggregate, intercept
                             if (v === "aggregate" && isDefaultDirty) {
@@ -1976,7 +1949,7 @@ export default function App() {
                                 return;
                             }
                             setActiveView(v);
-                            if (v === "aggregate" || v === "associations" || v === "compare") { setCol1Open(false); setCol2Open(false); }
+                            if (v === "aggregate" || v === "associations") { setCol1Open(false); setCol2Open(false); }
                             if (v === "client") { setCol1Open(true); setCol2Open(true); }
                             // Tutorial: step 2 waits for user to click Adjust Weighting; step 12 waits for Aggregate
                             if (v === "client") setTutorialStep(prev => prev === 1 ? 2 : prev);
@@ -2932,12 +2905,7 @@ export default function App() {
 
                 {/* ── Main area ── */}
                 <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", minWidth: 0 }}>
-                    {activeView === "compare" ? (
-                        <VersionCompare versions={compareVersions} setVersions={setCompareVersions} profiles={profiles} activeProfileId={activeProfileId}
-                            browserSystems={assocSystems} card={card}
-                            sysYellowCutoff={sysYellowCutoff} setSysYellowCutoff={setSysYellowCutoff} sysRedCutoff={sysRedCutoff} setSysRedCutoff={setSysRedCutoff}
-                            procYellowCutoff={procYellowCutoff} procRedCutoff={procRedCutoff} />
-                    ) : activeView === "associations" ? (
+                    {activeView === "associations" ? (
                         <AssociationsTab assocSystems={assocSystems} setAssocSystems={setAssocSystems} assocGroups={assocGroups} setAssocGroups={setAssocGroups} defaultGroups={DEFAULT_ASSOC_GROUPS} sysGroups={sysGroups} defaultSystems={DEFAULT_ALL_SYSTEMS} card={card} />
                     ) : !hasData ? (
                         <UploadPrompt fileRef={fileRef} dragOver={dragOver} setDragOver={setDragOver} handleFile={handleFile} uploadErr={uploadErr} isUploading={isUploading} loadDemo={loadDemo} personas={DEMO_PERSONAS} />

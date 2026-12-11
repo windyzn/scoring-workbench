@@ -5,14 +5,14 @@
 //   - a client data file uploaded by the user (it carries that version's reference ranges),
 //   - an association version (frozen built-in versions in src/data/assoc-versions/, or this
 //     browser's working copy from the Associations tab),
-//   - a weight profile.
+//   - weights: the default weights, or a weights CSV exported from the workbench.
 // The first version is the baseline. Every other version is compared with it: change in each
 // tier's share of the cohort, and tier flips for clients present in both files.
 import { useState, useRef } from "react";
 import { C, T } from "./theme.js";
 import {
     parseCSV, buildClients, isAdminPortalFormat, buildClientFromAdminPortal,
-    computeSystem, computeCancerDomain, withDbMarkerNames,
+    computeSystem, computeCancerDomain, withDbMarkerNames, parseWeightRows,
     CANCER_CLASSIFICATIONS, DEFAULT_PARAMS,
 } from "./scoring.js";
 
@@ -32,9 +32,12 @@ const TIER_LABEL = { green: "Green", yellow: "Yellow", red: "Red" };
 let uidCounter = 0;
 const newUid = () => `v${Date.now()}_${uidCounter++}`;
 
-export function makeVersion(n, profileId) {
-    return { uid: newUid(), name: `Version ${n}`, fileName: "", clients: null, error: "", assocId: FROZEN[0]?.id ?? BROWSER_ASSOC, profileId };
+export function makeVersion(n) {
+    // weights: null = default weights, else { fileName, bioWeights, procWeights } from a weights CSV.
+    return { uid: newUid(), name: `Version ${n}`, fileName: "", clients: null, error: "", assocId: FROZEN[0]?.id ?? BROWSER_ASSOC, weights: null, weightsError: "" };
 }
+const DEFAULT_WEIGHTS = { bioWeights: {}, procWeights: {} };
+const weightsLabel = v => v.weights ? v.weights.fileName : "Default weights";
 
 // Same tiering as rygBreakdown: red < redCutoff <= yellow < greenCutoff <= green, on the floored score.
 const tierOf = (score, greenCutoff, redCutoff) => {
@@ -47,6 +50,20 @@ const compositeTier = score => {
     const c = CANCER_CLASSIFICATIONS.find(c => score >= c.min) ?? CANCER_CLASSIFICATIONS[CANCER_CLASSIFICATIONS.length - 1];
     return c.label.toLowerCase();
 };
+
+function readText(file) {
+    return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onerror = () => reject(new Error("Couldn't read the file."));
+        r.onload = e => resolve(e.target.result);
+        r.readAsText(file);
+    });
+}
+
+async function readWeightsFile(file) {
+    const { bioWeights, procWeights } = parseWeightRows(parseCSV(await readText(file)));
+    return { fileName: file.name, bioWeights, procWeights };
+}
 
 function readClientFile(file) {
     return new Promise((resolve, reject) => {
@@ -70,8 +87,8 @@ function readClientFile(file) {
 
 // Score every client in a version: per system the system score and its health area scores,
 // plus the cancer composite.
-function scoreVersion(clients, systems, profile) {
-    const p = { ...DEFAULT_PARAMS, ...profile };
+function scoreVersion(clients, systems, weights) {
+    const p = { ...DEFAULT_PARAMS, ...weights };
     const bySys = new Map(systems.map(s => [s.id, new Map()]));
     const composite = new Map();
     for (const [pid, client] of Object.entries(clients)) {
@@ -262,8 +279,14 @@ function RowDetail({ row, versions, labelFor }) {
     );
 }
 
-function VersionCard({ v, index, profiles, onChange, onRemove, onMakeBaseline, canRemove }) {
+function VersionCard({ v, index, hasBrowserAssoc, onChange, onRemove, onMakeBaseline, canRemove }) {
     const fileRef = useRef(null);
+    const weightsRef = useRef(null);
+    const loadWeights = async file => {
+        if (!file) return;
+        try { onChange({ weights: await readWeightsFile(file), weightsError: "" }); }
+        catch (err) { onChange({ weightsError: err.message }); }
+    };
     const [loading, setLoading] = useState(false);
     const [dragOver, setDragOver] = useState(false);
     const load = async file => {
@@ -308,14 +331,20 @@ function VersionCard({ v, index, profiles, onChange, onRemove, onMakeBaseline, c
                 <div style={label}>Associations</div>
                 <select value={v.assocId} onChange={e => onChange({ assocId: e.target.value })} style={input}>
                     {FROZEN.map(a => <option key={a.id} value={a.id}>{a.id} · {a.label}</option>)}
-                    <option value={BROWSER_ASSOC}>This browser's associations (Associations tab)</option>
+                    {(hasBrowserAssoc || v.assocId === BROWSER_ASSOC) && <option value={BROWSER_ASSOC}>This browser's associations (workbench Associations tab)</option>}
                 </select>
             </div>
             <div>
-                <div style={label}>Weight profile</div>
-                <select value={v.profileId} onChange={e => onChange({ profileId: e.target.value })} style={input}>
-                    {profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                </select>
+                <div style={label}>Weights</div>
+                <div style={{ ...input, display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>
+                    <span style={{ wordBreak: "break-all" }}>{weightsLabel(v)}</span>
+                    {v.weights
+                        ? <button onClick={() => onChange({ weights: null, weightsError: "" })} title="Go back to default weights" style={{ background: "none", border: "none", padding: 0, color: C.textFaint, fontSize: 13, cursor: "pointer", lineHeight: 1 }}>×</button>
+                        : <button onClick={() => weightsRef.current?.click()} style={{ background: "none", border: "none", padding: 0, color: C.steel, fontSize: 11, cursor: "pointer", whiteSpace: "nowrap" }}>Upload CSV</button>}
+                </div>
+                <input ref={weightsRef} type="file" accept=".csv,text/csv" style={{ display: "none" }} onChange={e => { loadWeights(e.target.files[0]); e.target.value = ""; }} />
+                {v.weightsError && <div style={{ fontSize: 11, color: C.critical, marginTop: 4 }}>{v.weightsError}</div>}
+                {!v.weights && !v.weightsError && <div style={{ fontSize: 10, color: C.textFaint, marginTop: 3 }}>Use a weights CSV from the workbench's profile export.</div>}
             </div>
         </div>
     );
@@ -338,7 +367,7 @@ function useStable(items, deps, compute) {
 }
 
 // ─── View ─────────────────────────────────────────────────────────────────────
-export default function VersionCompare({ versions, setVersions, profiles, activeProfileId, browserSystems, card, sysYellowCutoff, setSysYellowCutoff, sysRedCutoff, setSysRedCutoff, procYellowCutoff, procRedCutoff }) {
+export default function VersionCompare({ versions, setVersions, browserSystems, card, sysYellowCutoff, setSysYellowCutoff, sysRedCutoff, setSysRedCutoff, procYellowCutoff, procRedCutoff }) {
     const [groupFilter, setGroupFilter] = useState("all");
     const [sortBy, setSortBy] = useState("default");
     const [changedOnly, setChangedOnly] = useState(false);
@@ -347,9 +376,9 @@ export default function VersionCompare({ versions, setVersions, profiles, active
     const update = (uid, patch) => setVersions(vs => vs.map(v => v.uid === uid ? { ...v, ...patch } : v));
     const remove = uid => setVersions(vs => vs.filter(v => v.uid !== uid));
     const makeBaseline = uid => setVersions(vs => [vs.find(v => v.uid === uid), ...vs.filter(v => v.uid !== uid)]);
-    const addVersion = () => setVersions(vs => [...vs, makeVersion(vs.length + 1, activeProfileId)]);
+    const addVersion = () => setVersions(vs => [...vs, makeVersion(vs.length + 1)]);
 
-    const systemsFor = assocId => assocId === BROWSER_ASSOC ? browserSystems : (FROZEN.find(a => a.id === assocId)?.systems ?? []);
+    const systemsFor = assocId => assocId === BROWSER_ASSOC ? (browserSystems ?? []) : (FROZEN.find(a => a.id === assocId)?.systems ?? []);
 
     // Scoring is the expensive part; cache it per version so renaming or reordering doesn't rescore.
     const cache = useRef(new Map());
@@ -357,10 +386,10 @@ export default function VersionCompare({ versions, setVersions, profiles, active
     const ready = versions[0]?.clients ? versions.filter(v => v.clients) : [];
     const scored = ready.map(v => {
         const systems = systemsFor(v.assocId);
-        const profile = profiles.find(p => p.id === v.profileId) ?? profiles[0];
+        const weights = v.weights ?? DEFAULT_WEIGHTS;
         const hit = cache.current.get(v.uid);
-        if (hit && hit.clients === v.clients && hit.systems === systems && hit.profile === profile) return hit;
-        const entry = { clients: v.clients, systems, profile, result: scoreVersion(v.clients, systems, profile) };
+        if (hit && hit.clients === v.clients && hit.systems === systems && hit.weights === weights) return hit;
+        const entry = { clients: v.clients, systems, weights, result: scoreVersion(v.clients, systems, weights) };
         cache.current.set(v.uid, entry);
         return entry;
     });
@@ -420,17 +449,16 @@ export default function VersionCompare({ versions, setVersions, profiles, active
     const toggle = id => setExpanded(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
     const assocLabel = v => v.assocId === BROWSER_ASSOC ? "This browser's associations" : `${v.assocId} · ${FROZEN.find(a => a.id === v.assocId)?.label ?? ""}`;
-    const profileName = v => (profiles.find(p => p.id === v.profileId) ?? profiles[0])?.name ?? "";
 
     const exportSummary = () => {
-        const header = ["group", "system", "version", "client_file", "associations", "profile", "n", "green_n", "yellow_n", "red_n", "green_pct", "yellow_pct", "red_pct", "d_green_pp", "d_yellow_pp", "d_red_pp", "matched_n", "worse_n", "better_n"];
+        const header = ["group", "system", "version", "client_file", "associations", "weights", "n", "green_n", "yellow_n", "red_n", "green_pct", "yellow_pct", "red_pct", "d_green_pp", "d_yellow_pp", "d_red_pp", "matched_n", "worse_n", "better_n"];
         const out = [header];
         rows.forEach(r => r.cells.forEach((c, i) => {
             const v = ready[i];
-            if (c.missing) { out.push([GROUP_LABELS[r.group] ?? r.group, r.name, v.name, v.fileName, assocLabel(v), profileName(v), "not in version"]); return; }
+            if (c.missing) { out.push([GROUP_LABELS[r.group] ?? r.group, r.name, v.name, v.fileName, assocLabel(v), weightsLabel(v), "not in version"]); return; }
             const b = r.cells[0];
             const d = t => i > 0 && !b.missing && b.dist.n ? (c.dist.pct[t] - b.dist.pct[t]).toFixed(2) : "";
-            out.push([GROUP_LABELS[r.group] ?? r.group, r.name, v.name, v.fileName, assocLabel(v), profileName(v), c.dist.n,
+            out.push([GROUP_LABELS[r.group] ?? r.group, r.name, v.name, v.fileName, assocLabel(v), weightsLabel(v), c.dist.n,
                 c.dist.counts.green, c.dist.counts.yellow, c.dist.counts.red,
                 c.dist.pct.green.toFixed(2), c.dist.pct.yellow.toFixed(2), c.dist.pct.red.toFixed(2),
                 d("green"), d("yellow"), d("red"),
@@ -468,19 +496,19 @@ export default function VersionCompare({ versions, setVersions, profiles, active
     const colTemplate = `240px repeat(${ready.length}, minmax(190px, 1fr))`;
 
     return (
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18, padding: "28px 32px 32px", boxSizing: "border-box" }}>
             <div>
                 <div style={{ fontFamily: T.display, fontSize: 22, color: C.textPrimary }}>Version Compare</div>
                 <div style={{ fontSize: 12, color: C.textMuted, marginTop: 4, maxWidth: 760, lineHeight: 1.5 }}>
                     Score the same cohort under different versions and compare how clients spread across the colour tiers.
-                    Each version takes its own client file (that's where reference ranges come from), an association version and a weight profile.
+                    Each version takes its own client file (that's where reference ranges come from), an association version and a set of weights.
                     The first version is the baseline. Clients are matched across files by barcode, then test ID, then MY ID.
                 </div>
             </div>
 
             <div style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 4, alignItems: "stretch" }}>
                 {versions.map((v, i) => (
-                    <VersionCard key={v.uid} v={v} index={i} profiles={profiles}
+                    <VersionCard key={v.uid} v={v} index={i} hasBrowserAssoc={!!browserSystems}
                         onChange={patch => update(v.uid, patch)} onRemove={() => remove(v.uid)} onMakeBaseline={() => makeBaseline(v.uid)}
                         canRemove={versions.length > 1} />
                 ))}
@@ -527,7 +555,7 @@ export default function VersionCompare({ versions, setVersions, profiles, active
                                 {ready.map((v, i) => (
                                     <div key={v.uid}>
                                         <div style={{ fontSize: 13, fontWeight: 700, color: C.textPrimary }}>{v.name || `Version ${i + 1}`}{i === 0 && <span style={{ fontSize: 10, color: C.steel, fontWeight: 400 }}> · baseline</span>}</div>
-                                        <div style={{ fontSize: 10, color: C.textFaint, marginTop: 2 }}>{assocLabel(v)} · {profileName(v)}</div>
+                                        <div style={{ fontSize: 10, color: C.textFaint, marginTop: 2 }}>{assocLabel(v)} · {weightsLabel(v)}</div>
                                         {i > 0 && <div style={{ fontSize: 10, color: C.textFaint }}>{matchNote(i)}</div>}
                                     </div>
                                 ))}

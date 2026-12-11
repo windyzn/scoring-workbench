@@ -9,13 +9,16 @@ An internal tool for scientists to score and explore client biomarker lab data a
 - Aggregates scores up through processes and health systems
 - Lets scientists apply manual weights per biomarker or process, conditional on colour (red/yellow) and direction (high/low)
 - Supports multiple scoring profiles for side-by-side comparison
-- Version Compare: scores one cohort under several named versions (client file, association version, weight profile) and compares tier distributions and tier flips against a baseline
 - Exports non-default weight configurations as CSV
+
+## Version Compare
+
+A separate page at [/scoring-workbench/compare/](https://windyzn.github.io/scoring-workbench/compare/), built from this repo with the same scoring engine. It scores one cohort under several named versions (client file, association version, weights) and compares tier distributions and tier flips against a baseline.
 
 ## Tech stack
 
 - React 18 + Vite
-- SPA with no backend or database: `src/App.jsx` (app shell and views), `src/VersionCompare.jsx`, `src/scoring.js` (scoring engine)
+- No backend or database. Two pages from one Vite build (`vite.config.js`): the workbench (`index.html` → `src/App.jsx`) and Version Compare (`compare/index.html` → `src/compare/main.jsx` → `src/VersionCompare.jsx`). Both use `src/scoring.js` (scoring engine).
 - Deployed via GitHub Actions → GitHub Pages
 
 ## Local development
