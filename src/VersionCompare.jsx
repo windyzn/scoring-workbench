@@ -13,7 +13,7 @@ import { MY, TIER_FILL, TIER_TINT, FONT, HEAD, NUM, PAGE } from "./compare/desig
 import {
     parseCSV, buildClients, isAdminPortalFormat, buildClientFromAdminPortal,
     computeSystem, computeCancerDomain, withDbMarkerNames, parseWeightRows,
-    CANCER_CLASSIFICATIONS, DEFAULT_PARAMS,
+    CANCER_CLASSIFICATIONS, DEFAULT_PARAMS, markerId, normName,
 } from "./scoring.js";
 
 // Frozen association versions, newest first. Add one with scripts/freeze_assoc_version.mjs.
@@ -21,6 +21,9 @@ const FROZEN = Object.values(import.meta.glob("./data/assoc-versions/*.json", { 
     .map(v => ({ ...v, systems: v.systems.map(withDbMarkerNames) }))
     .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 const BROWSER_ASSOC = "browser";
+const assocNotes = assocId => assocId === BROWSER_ASSOC
+    ? ["Your working copy from the workbench's Associations tab, including any edits you've made there."]
+    : FROZEN.find(a => a.id === assocId)?.notes ?? [];
 
 const GROUP_LABELS = { health: "Health Systems", disease: "Diseases", cancer: "Cancer" };
 const COMPOSITE_ID = "__cancer_composite";
@@ -147,6 +150,55 @@ function downloadCSV(filename, rows) {
 }
 
 
+// ─── Association differences ──────────────────────────────────────────────────
+// What one association set adds, removes or changes compared with another. Biomarkers are
+// matched by MYCO ID, so a spelling change doesn't show up as a removal plus an addition.
+const bmKey = name => markerId(name) ?? normName(name);
+function markerMap(sys) {
+    const out = new Map();
+    for (const [p, bms] of Object.entries(sys.processes)) for (const b of bms) {
+        const k = bmKey(b);
+        if (!out.has(k)) out.set(k, { name: b, dir: sys.levels?.[`${p}::${b}`] ?? "both" });
+    }
+    return out;
+}
+function diffSystem(a, b) {
+    const ma = markerMap(a), mb = markerMap(b);
+    const added = [...mb].filter(([k]) => !ma.has(k)).map(([, m]) => m.name);
+    const removed = [...ma].filter(([k]) => !mb.has(k)).map(([, m]) => m.name);
+    const dirs = [...mb].filter(([k, m]) => ma.has(k) && ma.get(k).dir !== m.dir).map(([k, m]) => ({ name: m.name, from: ma.get(k).dir, to: m.dir }));
+    const areas = s => new Map(Object.keys(s.processes).map(p => [normName(p), p]));
+    const aa = areas(a), ab = areas(b);
+    const areasAdded = [...ab].filter(([k]) => !aa.has(k)).map(([, p]) => p);
+    const areasRemoved = [...aa].filter(([k]) => !ab.has(k)).map(([, p]) => p);
+    if (!added.length && !removed.length && !dirs.length && !areasAdded.length && !areasRemoved.length) return null;
+    return { id: b.id, name: b.name, group: b.group ?? "health", added, removed, dirs, areasAdded, areasRemoved };
+}
+const diffCache = new WeakMap();
+function diffAssociations(baseSystems, systems) {
+    const hit = diffCache.get(baseSystems)?.get(systems);
+    if (hit) return hit;
+    const base = new Map(baseSystems.map(s => [s.id, s]));
+    const ids = new Set(systems.map(s => s.id));
+    const removedSystems = baseSystems.filter(s => !ids.has(s.id));
+    const addedSystems = systems.filter(s => !base.has(s.id));
+    const changed = systems.filter(s => base.has(s.id)).map(s => diffSystem(base.get(s.id), s)).filter(Boolean);
+    const diff = { removedSystems, addedSystems, changed, bySys: new Map(changed.map(c => [c.id, c])), same: !removedSystems.length && !addedSystems.length && !changed.length };
+    if (!diffCache.has(baseSystems)) diffCache.set(baseSystems, new WeakMap());
+    diffCache.get(baseSystems).set(systems, diff);
+    return diff;
+}
+const plural = (n, word, many = word + "s") => `${n} ${n === 1 ? word : many}`;
+function diffSummary(d) {
+    return [
+        d.added.length && `${plural(d.added.length, "biomarker")} added`,
+        d.removed.length && `${plural(d.removed.length, "biomarker")} removed`,
+        d.dirs.length && plural(d.dirs.length, "direction change"),
+        d.areasAdded.length && `${plural(d.areasAdded.length, "health area")} added`,
+        d.areasRemoved.length && `${plural(d.areasRemoved.length, "health area")} removed`,
+    ].filter(Boolean).join(", ");
+}
+
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const muted = { color: MY.darkBlueGrey };
 const eyebrow = { fontSize: 11, fontWeight: 500, color: MY.darkBlueGrey, textTransform: "uppercase", letterSpacing: "0.08em" };
@@ -174,6 +226,22 @@ function FlipBar({ trans }) {
             <div style={{ position: "absolute", top: 0, bottom: 0, right: "50%", width: w(trans.worse), background: TIER_FILL.red, borderRadius: "4px 0 0 4px" }} />
             <div style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: w(trans.better), background: TIER_FILL.green, borderRadius: "0 4px 4px 0" }} />
             <div style={{ position: "absolute", top: -2, bottom: -2, left: "calc(50% - 0.5px)", width: 1, background: MY.darkBlueGrey }} />
+        </div>
+    );
+}
+
+// The biomarker lists behind one system's association change.
+function AssocChangeList({ d }) {
+    const line = (label, items) => items.length > 0 && (
+        <div><span style={{ color: MY.darkBlue, fontWeight: 500 }}>{label}:</span> {items.join(", ")}</div>
+    );
+    return (
+        <div style={{ fontSize: 12, ...muted, lineHeight: 1.6, display: "flex", flexDirection: "column", gap: 4 }}>
+            {line("Added", d.added)}
+            {line("Removed", d.removed)}
+            {line("Direction changed", d.dirs.map(x => `${x.name} (${x.from} to ${x.to})`))}
+            {line("Health areas added", d.areasAdded)}
+            {line("Health areas removed", d.areasRemoved)}
         </div>
     );
 }
@@ -244,11 +312,25 @@ function TransitionMatrix({ matrix }) {
     );
 }
 
-function RowDetail({ row, versions, labelFor, bigAt }) {
+function RowDetail({ row, versions, labelFor, bigAt, diffFor }) {
     const [showAll, setShowAll] = useState(false);
     const candidates = row.cells.slice(1).map((c, i) => ({ c, v: versions[i + 1] })).filter(({ c }) => !c.missing && c.trans);
+    // Association changes for this system, for each version on a different association set.
+    const assoc = row.id === COMPOSITE_ID ? [] : row.cells.slice(1).map((c, i) => ({ c, v: versions[i + 1], d: diffFor(versions[i + 1]) }))
+        .filter(({ c, d }) => d && !c.missing && !row.cells[0].missing);
     return (
         <div style={{ padding: "4px 12px 24px 32px", display: "flex", flexDirection: "column", gap: 24 }}>
+            {assoc.map(({ v, d }) => {
+                const s = d.bySys.get(row.id);
+                return (
+                    <div key={v.uid + "assoc"}>
+                        <div style={{ fontSize: 12, ...muted, marginBottom: s ? 4 : 0 }}>
+                            Associations, <strong style={{ color: MY.darkBlue }}>{versions[0].name}</strong> to <strong style={{ color: MY.darkBlue }}>{v.name}</strong>: {s ? `${diffSummary(s)}.` : "the same for this system."}
+                        </div>
+                        {s && <AssocChangeList d={s} />}
+                    </div>
+                );
+            })}
             {candidates.length === 0 && <div style={{ fontSize: 12, ...muted }}>Add a second version with this {row.id === COMPOSITE_ID ? "score" : "system"} to see tier changes.</div>}
             {candidates.map(({ c, v }) => {
                 const list = showAll ? c.trans.flipped : c.trans.flipped.slice(0, 15);
@@ -342,6 +424,7 @@ function VersionCard({ v, index, hasBrowserAssoc, onChange, onRemove, onMakeBase
     const field = { width: "100%", boxSizing: "border-box", padding: "8px 12px", fontSize: 12, fontFamily: FONT, border: `1px solid ${MY.edge}`, borderRadius: 8, background: "transparent", color: MY.darkBlue };
     const nClients = v.clients ? Object.keys(v.clients).length : 0;
     const baseline = index === 0;
+    const notes = assocNotes(v.assocId);
     return (
         <div style={{ background: MY.lightBlue, borderRadius: 12, padding: 16, flex: "1 1 264px", minWidth: 264, display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -372,6 +455,14 @@ function VersionCard({ v, index, hasBrowserAssoc, onChange, onRemove, onMakeBase
                     {FROZEN.map(a => <option key={a.id} value={a.id}>{a.id} · {a.label}</option>)}
                     {(hasBrowserAssoc || v.assocId === BROWSER_ASSOC) && <option value={BROWSER_ASSOC}>This browser's associations (workbench Associations tab)</option>}
                 </select>
+                {notes.length > 0 && (
+                    <details style={{ marginTop: 8, fontSize: 12 }}>
+                        <summary style={{ cursor: "pointer", color: MY.darkBlue }}>About this version</summary>
+                        <ul style={{ margin: "8px 0 0", paddingLeft: 16, ...muted, lineHeight: 1.5, display: "flex", flexDirection: "column", gap: 4 }}>
+                            {notes.map(n => <li key={n}>{n}</li>)}
+                        </ul>
+                    </details>
+                )}
             </div>
             <div>
                 <div style={{ ...eyebrow, marginBottom: 4 }}>Weights</div>
@@ -425,6 +516,8 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
     const addVersion = () => setVersions(vs => [...vs, makeVersion(vs.length + 1)]);
 
     const systemsFor = assocId => assocId === BROWSER_ASSOC ? (browserSystems ?? []) : (FROZEN.find(a => a.id === assocId)?.systems ?? []);
+    // Association differences from the baseline; null when a version uses the baseline's associations.
+    const diffFor = v => v.assocId === versions[0].assocId ? null : diffAssociations(systemsFor(versions[0].assocId), systemsFor(v.assocId));
 
     // Scoring is the expensive part; cache it per version so renaming or reordering doesn't rescore.
     const cache = useRef(new Map());
@@ -565,7 +658,7 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                     </div>
                     {r.cells.slice(1).map((c, i) => <ChangeCell key={i} base={r.cells[0]} cell={c} bigAt={bigAt} />)}
                 </div>
-                {open && <RowDetail row={r} versions={ready} labelFor={labelFor} bigAt={bigAt} />}
+                {open && <RowDetail row={r} versions={ready} labelFor={labelFor} bigAt={bigAt} diffFor={diffFor} />}
             </div>
         );
     };
@@ -675,6 +768,54 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                     </>
                 )}
             </section>
+
+            {versions.length > 1 && (
+                <section style={{ marginTop: 64 }}>
+                    <h2 style={{ ...HEAD, fontSize: 22, marginBottom: 8 }}>Association differences</h2>
+                    <p style={{ fontSize: 13, ...muted, lineHeight: 1.6 }}>
+                        What each version's associations add, remove or change compared with {versions[0].name}.
+                        Biomarkers are matched by MYCO ID, so a spelling change doesn't count as a difference.
+                    </p>
+                    {versions.slice(1).map((v, i) => {
+                        const d = diffFor(v);
+                        const notes = d ? assocNotes(v.assocId) : [];
+                        return (
+                            <div key={v.uid} style={{ marginTop: 32 }}>
+                                <h3 style={{ ...HEAD, fontSize: 18, display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
+                                    {v.name || `Version ${i + 2}`}
+                                    <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, ...muted }}>{assocLabel(v)}, compared with {assocLabel(versions[0])}</span>
+                                </h3>
+                                {!d ? <p style={{ fontSize: 13, ...muted, marginTop: 8 }}>Same associations as {versions[0].name}.</p>
+                                    : d.same ? <p style={{ fontSize: 13, ...muted, marginTop: 8 }}>Different association version, but the same biomarkers, health areas and directions.</p>
+                                    : (
+                                        <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 12, fontSize: 13 }}>
+                                            {notes.length > 0 && (
+                                                <ul style={{ margin: 0, paddingLeft: 16, ...muted, lineHeight: 1.6 }}>
+                                                    {notes.map(n => <li key={n}>{n}</li>)}
+                                                </ul>
+                                            )}
+                                            {d.removedSystems.length > 0 && <div><span style={{ fontWeight: 500 }}>Not in this version:</span> <span style={muted}>{d.removedSystems.map(s => s.name).join(", ")}</span></div>}
+                                            {d.addedSystems.length > 0 && <div><span style={{ fontWeight: 500 }}>New in this version:</span> <span style={muted}>{d.addedSystems.map(s => s.name).join(", ")}</span></div>}
+                                            {d.changed.length > 0 && (
+                                                <div>
+                                                    <div style={{ fontWeight: 500, marginBottom: 4 }}>{plural(d.changed.length, "system")} with changed associations</div>
+                                                    {d.changed.map(c => (
+                                                        <details key={c.id} style={{ padding: "4px 0" }}>
+                                                            <summary style={{ cursor: "pointer" }}>
+                                                                {c.name} <span style={{ ...muted, fontSize: 12 }}>· {GROUP_LABELS[c.group] ?? c.group} · {diffSummary(c)}</span>
+                                                            </summary>
+                                                            <div style={{ padding: "8px 0 8px 16px" }}><AssocChangeList d={c} /></div>
+                                                        </details>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                            </div>
+                        );
+                    })}
+                </section>
+            )}
         </div>
     );
 }
