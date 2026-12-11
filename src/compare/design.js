@@ -10,6 +10,7 @@ export const MY = {
     white: "#FFFFFF",
     rule: "rgba(97,133,157,0.35)",   // the one rule under the results header
     tint: "rgba(213,230,238,0.45)",  // open row / selected fill on the page background
+    edge: "rgba(97,133,157,0.5)",    // input edge, only where a fill would add a third level
 };
 
 // MY health status scale for the three score tiers. These are fills and marks; text next to
@@ -18,10 +19,11 @@ export const TIER_FILL = { green: "#8CCFCF", yellow: "#D8C5AB", red: "#B97070" }
 // Lighter versions for cell backgrounds behind Dark Blue numbers.
 export const TIER_TINT = { green: "rgba(140,207,207,0.45)", yellow: "rgba(216,197,171,0.5)", red: "rgba(185,112,112,0.28)" };
 
-// One content width (the brand's 1200px) for every part of the page (nav, header, versions band, results), so
-// nothing is half width while something else is full width.
-export const WRAP = { width: "100%", maxWidth: 1200, margin: "0 auto", padding: "0 32px", boxSizing: "border-box" };
+// One content width for the whole page, set once on the page wrapper (and matched by the nav's
+// inner row), so every block shares the same left and right edges.
+export const PAGE = { width: "100%", maxWidth: 1200, margin: "0 auto", padding: "0 32px", boxSizing: "border-box" };
 
-export const FONT = "'Mabry Pro', 'Lato', sans-serif";
-// Numbers line up in columns with tabular figures.
-export const NUM = { fontFamily: "'Mabry Pro Mono', 'Lato', monospace", fontVariantNumeric: "tabular-nums" };
+// Headings: Poppins 700. Body and UI: DM Sans (300, 400, 500). Numbers use tabular figures.
+export const FONT = "'DM Sans', system-ui, sans-serif";
+export const HEAD = { fontFamily: "'Poppins', system-ui, sans-serif", fontWeight: 700 };
+export const NUM = { fontVariantNumeric: "tabular-nums" };
