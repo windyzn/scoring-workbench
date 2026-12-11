@@ -468,7 +468,7 @@ export default function VersionCompare({ versions, setVersions, profiles, active
     const colTemplate = `240px repeat(${ready.length}, minmax(190px, 1fr))`;
 
     return (
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18, padding: "28px 32px 32px", boxSizing: "border-box" }}>
             <div>
                 <div style={{ fontFamily: T.display, fontSize: 22, color: C.textPrimary }}>Version Compare</div>
                 <div style={{ fontSize: 12, color: C.textMuted, marginTop: 4, maxWidth: 760, lineHeight: 1.5 }}>
