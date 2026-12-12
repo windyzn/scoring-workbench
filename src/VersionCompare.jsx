@@ -778,7 +778,6 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                     </p>
                     {versions.slice(1).map((v, i) => {
                         const d = diffFor(v);
-                        const notes = d ? assocNotes(v.assocId) : [];
                         return (
                             <div key={v.uid} style={{ marginTop: 32 }}>
                                 <h3 style={{ ...HEAD, fontSize: 18, display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
@@ -789,11 +788,6 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                                     : d.same ? <p style={{ fontSize: 13, ...muted, marginTop: 8 }}>Different association version, but the same biomarkers, health areas and directions.</p>
                                     : (
                                         <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 12, fontSize: 13 }}>
-                                            {notes.length > 0 && (
-                                                <ul style={{ margin: 0, paddingLeft: 16, ...muted, lineHeight: 1.6 }}>
-                                                    {notes.map(n => <li key={n}>{n}</li>)}
-                                                </ul>
-                                            )}
                                             {d.removedSystems.length > 0 && <div><span style={{ fontWeight: 500 }}>Not in this version:</span> <span style={muted}>{d.removedSystems.map(s => s.name).join(", ")}</span></div>}
                                             {d.addedSystems.length > 0 && <div><span style={{ fontWeight: 500 }}>New in this version:</span> <span style={muted}>{d.addedSystems.map(s => s.name).join(", ")}</span></div>}
                                             {d.changed.length > 0 && (
