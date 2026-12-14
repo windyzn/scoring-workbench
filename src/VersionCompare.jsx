@@ -8,7 +8,7 @@
 //   - weights: the default weights, or a weights CSV exported from the workbench.
 // The first version is the baseline. Every other version is compared with it: change in each
 // tier's share of the cohort, and tier flips for clients present in both files.
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { MY, TIER_FILL, TIER_TINT, FONT, HEAD, NUM, PAGE } from "./compare/design.js";
 import {
     parseCSV, buildClients, isAdminPortalFormat, buildClientFromAdminPortal,
@@ -183,7 +183,7 @@ function diffAssociations(baseSystems, systems) {
     const removedSystems = baseSystems.filter(s => !ids.has(s.id));
     const addedSystems = systems.filter(s => !base.has(s.id));
     const changed = systems.filter(s => base.has(s.id)).map(s => diffSystem(base.get(s.id), s)).filter(Boolean);
-    const diff = { removedSystems, addedSystems, changed, bySys: new Map(changed.map(c => [c.id, c])), same: !removedSystems.length && !addedSystems.length && !changed.length };
+    const diff = { removedSystems, addedSystems, changed, bySys: new Map(changed.map(c => [c.id, c])) };
     if (!diffCache.has(baseSystems)) diffCache.set(baseSystems, new WeakMap());
     diffCache.get(baseSystems).set(systems, diff);
     return diff;
@@ -480,6 +480,85 @@ function VersionCard({ v, index, hasBrowserAssoc, onChange, onRemove, onMakeBase
     );
 }
 
+// Popup listing one association version: every system, its health areas and biomarkers, with
+// a search box. Escape, the × button or a click outside closes it.
+const GROUP_ORDER = ["health", "disease", "cancer"];
+function AssocPreview({ title, date, notes, systems, onClose }) {
+    const [q, setQ] = useState("");
+    const panel = useRef(null);
+    // Keep the latest onClose in a ref so the effect runs once and doesn't steal focus on re-render.
+    const close = useRef(onClose);
+    close.current = onClose;
+    useEffect(() => {
+        const onKey = e => { if (e.key === "Escape") close.current(); };
+        window.addEventListener("keydown", onKey);
+        const overflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        panel.current?.focus();
+        return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; };
+    }, []);
+    const needle = normName(q);
+    const hit = b => !needle || normName(b).includes(needle);
+    const groups = GROUP_ORDER.map(g => ({
+        g,
+        list: systems.filter(s => (s.group ?? "health") === g).map(s => {
+            const areas = Object.entries(s.processes).map(([area, bms]) => [area, bms.filter(hit)]).filter(([, bms]) => bms.length);
+            const n = new Set(Object.values(s.processes).flat()).size;
+            return { s, areas, n };
+        }).filter(x => x.areas.length),
+    })).filter(x => x.list.length);
+    const dirLabel = (s, area, b) => { const d = s.levels?.[`${area}::${b}`]; return d && d !== "both" ? ` (${d})` : ""; };
+    return (
+        <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(24, 55, 75, 0.5)", zIndex: 100, display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "64px 32px" }}>
+            <div ref={panel} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} onClick={e => e.stopPropagation()}
+                style={{ background: MY.lightBlue, borderRadius: 12, width: "100%", maxWidth: 960, maxHeight: "calc(100vh - 128px)", display: "flex", flexDirection: "column", fontFamily: FONT, color: MY.darkBlue, outline: "none" }}>
+                <div style={{ padding: "24px 32px 16px", display: "flex", flexDirection: "column", gap: 16 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
+                        <div>
+                            <h2 style={{ ...HEAD, fontSize: 22 }}>{title}</h2>
+                            {date && <div style={{ fontSize: 13, ...muted, marginTop: 4 }}>Saved {date}</div>}
+                        </div>
+                        <button onClick={onClose} aria-label="Close" title="Close" style={{ ...textButton, textDecoration: "none", color: MY.darkBlueGrey, fontSize: 24, lineHeight: 1 }}>×</button>
+                    </div>
+                    <input value={q} onChange={e => setQ(e.target.value)} placeholder="Find a biomarker" aria-label="Find a biomarker"
+                        style={{ ...control, padding: "8px 12px", fontSize: 13, width: "100%", boxSizing: "border-box" }} />
+                </div>
+                <div style={{ overflowY: "auto", padding: "0 32px 32px", fontSize: 13 }}>
+                    {notes.length > 0 && !needle && (
+                        <ul style={{ margin: "0 0 24px", paddingLeft: 16, ...muted, lineHeight: 1.6 }}>
+                            {notes.map(n => <li key={n}>{n}</li>)}
+                        </ul>
+                    )}
+                    <p style={{ fontSize: 12, ...muted, marginBottom: 8 }}>
+                        A biomarker marked (high) or (low) only counts when it's out of range on that side. Unmarked biomarkers count in both directions.
+                    </p>
+                    {groups.length === 0 && <p style={{ ...muted, marginTop: 16 }}>No biomarkers match “{q}”.</p>}
+                    {groups.map(({ g, list }) => (
+                        <div key={g} style={{ marginTop: 24 }}>
+                            <h3 style={{ ...eyebrow, marginBottom: 8 }}>{GROUP_LABELS[g]} · {list.length}</h3>
+                            {list.map(({ s, areas, n }) => (
+                                <details key={s.id} open={!!needle} style={{ padding: "4px 0" }}>
+                                    <summary style={{ cursor: "pointer" }}>
+                                        {s.name} <span style={{ ...muted, fontSize: 12, ...NUM }}>· {plural(n, "biomarker")}{s.group !== "cancer" ? ` · ${plural(Object.keys(s.processes).length, "health area")}` : ""}</span>
+                                    </summary>
+                                    <div style={{ padding: "8px 0 12px 16px", display: "flex", flexDirection: "column", gap: 8, lineHeight: 1.6 }}>
+                                        {areas.map(([area, bms]) => (
+                                            <div key={area}>
+                                                {s.group !== "cancer" && <div style={{ fontWeight: 500 }}>{area}</div>}
+                                                <div style={muted}>{bms.map(b => b + dirLabel(s, area, b)).join(", ")}</div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </details>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}
+
 function NumberInput({ value, onChange, label }) {
     return <input type="number" min={0} max={100} value={value} aria-label={label} onChange={e => onChange(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
         style={{ ...control, ...NUM, background: MY.lightBlue, width: 52, padding: "4px 8px" }} />;
@@ -509,6 +588,8 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
     // matched clients changes tier.
     const [bigAt, setBigAt] = useState(10);
     const [expanded, setExpanded] = useState(() => new Set());
+    // Association version open in the preview popup, or null.
+    const [preview, setPreview] = useState(null);
 
     const update = (uid, patch) => setVersions(vs => vs.map(v => v.uid === uid ? { ...v, ...patch } : v));
     const remove = uid => setVersions(vs => vs.filter(v => v.uid !== uid));
@@ -769,46 +850,24 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                 )}
             </section>
 
-            {versions.length > 1 && (
-                <section style={{ marginTop: 64 }}>
-                    <h2 style={{ ...HEAD, fontSize: 22, marginBottom: 8 }}>Association differences</h2>
-                    <p style={{ fontSize: 13, ...muted, lineHeight: 1.6 }}>
-                        What each version's associations add, remove or change compared with {versions[0].name}.
-                        Biomarkers are matched by MYCO ID, so a spelling change doesn't count as a difference.
-                    </p>
-                    {versions.slice(1).map((v, i) => {
-                        const d = diffFor(v);
-                        return (
-                            <div key={v.uid} style={{ marginTop: 32 }}>
-                                <h3 style={{ ...HEAD, fontSize: 18, display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
-                                    {v.name || `Version ${i + 2}`}
-                                    <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: 400, ...muted }}>{assocLabel(v)}, compared with {assocLabel(versions[0])}</span>
-                                </h3>
-                                {!d ? <p style={{ fontSize: 13, ...muted, marginTop: 8 }}>Same associations as {versions[0].name}.</p>
-                                    : d.same ? <p style={{ fontSize: 13, ...muted, marginTop: 8 }}>Different association version, but the same biomarkers, health areas and directions.</p>
-                                    : (
-                                        <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 12, fontSize: 13 }}>
-                                            {d.removedSystems.length > 0 && <div><span style={{ fontWeight: 500 }}>Not in this version:</span> <span style={muted}>{d.removedSystems.map(s => s.name).join(", ")}</span></div>}
-                                            {d.addedSystems.length > 0 && <div><span style={{ fontWeight: 500 }}>New in this version:</span> <span style={muted}>{d.addedSystems.map(s => s.name).join(", ")}</span></div>}
-                                            {d.changed.length > 0 && (
-                                                <div>
-                                                    <div style={{ fontWeight: 500, marginBottom: 4 }}>{plural(d.changed.length, "system")} with changed associations</div>
-                                                    {d.changed.map(c => (
-                                                        <details key={c.id} style={{ padding: "4px 0" }}>
-                                                            <summary style={{ cursor: "pointer" }}>
-                                                                {c.name} <span style={{ ...muted, fontSize: 12 }}>· {GROUP_LABELS[c.group] ?? c.group} · {diffSummary(c)}</span>
-                                                            </summary>
-                                                            <div style={{ padding: "8px 0 8px 16px" }}><AssocChangeList d={c} /></div>
-                                                        </details>
-                                                    ))}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                            </div>
-                        );
-                    })}
-                </section>
+            {/* Reference: open any association version to see what's in it. */}
+            <section style={{ marginTop: 64 }}>
+                <h2 style={{ ...HEAD, fontSize: 22, marginBottom: 8 }}>Association versions</h2>
+                <p style={{ fontSize: 13, ...muted, lineHeight: 1.6, marginBottom: 12 }}>
+                    Open a version to see its health systems, diseases and Cancer Processes, with each biomarker and its direction.
+                </p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 24px" }}>
+                    {FROZEN.map(a => <button key={a.id} onClick={() => setPreview(a.id)} style={{ ...textButton, fontSize: 14 }}>{a.id} · {a.label}</button>)}
+                    {browserSystems && <button onClick={() => setPreview(BROWSER_ASSOC)} style={{ ...textButton, fontSize: 14 }}>This browser's associations</button>}
+                </div>
+            </section>
+            {preview && (
+                <AssocPreview
+                    title={preview === BROWSER_ASSOC ? "This browser's associations" : `${preview} · ${FROZEN.find(a => a.id === preview)?.label ?? ""}`}
+                    date={FROZEN.find(a => a.id === preview)?.date}
+                    notes={assocNotes(preview)}
+                    systems={systemsFor(preview)}
+                    onClose={() => setPreview(null)} />
             )}
         </div>
     );
