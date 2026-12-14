@@ -480,11 +480,14 @@ function VersionCard({ v, index, hasBrowserAssoc, onChange, onRemove, onMakeBase
     );
 }
 
-// Popup listing one association version: every system, its health areas and biomarkers, with
-// a search box. Escape, the × button or a click outside closes it.
+// Popup listing one association version. A list of systems on the left; the selected system's
+// health areas and biomarkers as a table on the right. Searching switches to one table of every
+// match across all systems. Escape, the × button or a click outside closes it.
 const GROUP_ORDER = ["health", "disease", "cancer"];
+const ABOUT = "__about";
 function AssocPreview({ title, date, notes, systems, onClose }) {
     const [q, setQ] = useState("");
+    const [sel, setSel] = useState(() => systems[0]?.id ?? ABOUT);
     const panel = useRef(null);
     // Keep the latest onClose in a ref so the effect runs once and doesn't steal focus on re-render.
     const close = useRef(onClose);
@@ -497,21 +500,32 @@ function AssocPreview({ title, date, notes, systems, onClose }) {
         panel.current?.focus();
         return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; };
     }, []);
+
+    const groupOf = s => s.group ?? "health";
+    const ordered = GROUP_ORDER.flatMap(g => systems.filter(s => groupOf(s) === g));
+    // One row per association: system, health area, biomarker, direction.
+    const rowsOf = s => Object.entries(s.processes).flatMap(([area, bms]) =>
+        bms.map(b => ({ sys: s, area, b, dir: s.levels?.[`${area}::${b}`] ?? "both" })));
     const needle = normName(q);
-    const hit = b => !needle || normName(b).includes(needle);
-    const groups = GROUP_ORDER.map(g => ({
-        g,
-        list: systems.filter(s => (s.group ?? "health") === g).map(s => {
-            const areas = Object.entries(s.processes).map(([area, bms]) => [area, bms.filter(hit)]).filter(([, bms]) => bms.length);
-            const n = new Set(Object.values(s.processes).flat()).size;
-            return { s, areas, n };
-        }).filter(x => x.areas.length),
-    })).filter(x => x.list.length);
-    const dirLabel = (s, area, b) => { const d = s.levels?.[`${area}::${b}`]; return d && d !== "both" ? ` (${d})` : ""; };
+    const matches = needle ? ordered.flatMap(rowsOf).filter(r => normName(r.b).includes(needle)) : [];
+    const current = ordered.find(s => s.id === sel);
+
+    const th = { ...eyebrow, textAlign: "left", padding: "0 16px 8px 0", borderBottom: `1px solid ${MY.rule}`, position: "sticky", top: 0, background: MY.lightBlue };
+    const td = { paddingTop: 4, paddingRight: 16, paddingBottom: 4, paddingLeft: 0, verticalAlign: "top" };
+    const dirCell = (d, extra) => <td style={{ ...td, ...(d === "both" ? muted : { fontWeight: 500 }), ...extra }}>{d === "both" ? "Both" : d === "high" ? "High" : "Low"}</td>;
+    const navItem = (id, label, sub) => (
+        <button key={id} onClick={() => setSel(id)} aria-current={sel === id ? "true" : undefined}
+            style={{ display: "block", width: "100%", textAlign: "left", border: "none", borderRadius: 8, padding: "6px 12px", cursor: "pointer", fontFamily: FONT, fontSize: 13,
+                background: sel === id ? MY.serenity : "transparent", color: MY.darkBlue, fontWeight: sel === id ? 500 : 400 }}>
+            {label}{sub != null && <span style={{ ...muted, fontWeight: 400, fontSize: 12, ...NUM }}> {sub}</span>}
+        </button>
+    );
+    const legend = <p style={{ fontSize: 12, ...muted, margin: "4px 0 16px" }}>High or Low: the biomarker only counts when it's out of range on that side. Both: either side counts.</p>;
+
     return (
         <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(24, 55, 75, 0.5)", zIndex: 100, display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "64px 32px" }}>
             <div ref={panel} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} onClick={e => e.stopPropagation()}
-                style={{ background: MY.lightBlue, borderRadius: 12, width: "100%", maxWidth: 960, maxHeight: "calc(100vh - 128px)", display: "flex", flexDirection: "column", fontFamily: FONT, color: MY.darkBlue, outline: "none" }}>
+                style={{ background: MY.lightBlue, borderRadius: 12, width: "100%", maxWidth: 1100, height: "calc(100vh - 128px)", display: "flex", flexDirection: "column", fontFamily: FONT, color: MY.darkBlue, outline: "none" }}>
                 <div style={{ padding: "24px 32px 16px", display: "flex", flexDirection: "column", gap: 16 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
                         <div>
@@ -523,37 +537,82 @@ function AssocPreview({ title, date, notes, systems, onClose }) {
                     <input value={q} onChange={e => setQ(e.target.value)} placeholder="Find a biomarker" aria-label="Find a biomarker"
                         style={{ ...control, padding: "8px 12px", fontSize: 13, width: "100%", boxSizing: "border-box" }} />
                 </div>
-                <div style={{ overflowY: "auto", padding: "0 32px 32px", fontSize: 13 }}>
-                    {notes.length > 0 && !needle && (
-                        <ul style={{ margin: "0 0 24px", paddingLeft: 16, ...muted, lineHeight: 1.6 }}>
-                            {notes.map(n => <li key={n}>{n}</li>)}
-                        </ul>
-                    )}
-                    <p style={{ fontSize: 12, ...muted, marginBottom: 8 }}>
-                        A biomarker marked (high) or (low) only counts when it's out of range on that side. Unmarked biomarkers count in both directions.
-                    </p>
-                    {groups.length === 0 && <p style={{ ...muted, marginTop: 16 }}>No biomarkers match “{q}”.</p>}
-                    {groups.map(({ g, list }) => (
-                        <div key={g} style={{ marginTop: 24 }}>
-                            <h3 style={{ ...eyebrow, marginBottom: 8 }}>{GROUP_LABELS[g]} · {list.length}</h3>
-                            {list.map(({ s, areas, n }) => (
-                                <details key={s.id} open={!!needle} style={{ padding: "4px 0" }}>
-                                    <summary style={{ cursor: "pointer" }}>
-                                        {s.name} <span style={{ ...muted, fontSize: 12, ...NUM }}>· {plural(n, "biomarker")}{s.group !== "cancer" ? ` · ${plural(Object.keys(s.processes).length, "health area")}` : ""}</span>
-                                    </summary>
-                                    <div style={{ padding: "8px 0 12px 16px", display: "flex", flexDirection: "column", gap: 8, lineHeight: 1.6 }}>
-                                        {areas.map(([area, bms]) => (
-                                            <div key={area}>
-                                                {s.group !== "cancer" && <div style={{ fontWeight: 500 }}>{area}</div>}
-                                                <div style={muted}>{bms.map(b => b + dirLabel(s, area, b)).join(", ")}</div>
-                                            </div>
-                                        ))}
+                {needle ? (
+                    <div style={{ overflowY: "auto", padding: "0 32px 32px", fontSize: 13, flex: 1 }}>
+                        <div style={{ fontSize: 13, ...muted, ...NUM }}>{matches.length ? `${plural(matches.length, "match", "matches")} in ${plural(new Set(matches.map(r => r.sys.id)).size, "system")}` : `No biomarkers match “${q}”.`}</div>
+                        {matches.length > 0 && <>
+                            {legend}
+                            <table style={{ borderCollapse: "collapse", width: "100%" }}>
+                                <thead><tr><th style={th}>System</th><th style={th}>Health area</th><th style={th}>Biomarker</th><th style={th}>Direction</th></tr></thead>
+                                <tbody>
+                                    {matches.map((r, i) => (
+                                        <tr key={i}>
+                                            <td style={td}>{r.sys.name} <span style={{ ...muted, fontSize: 12 }}>· {GROUP_LABELS[groupOf(r.sys)]}</span></td>
+                                            <td style={{ ...td, ...muted }}>{groupOf(r.sys) === "cancer" ? "" : r.area}</td>
+                                            <td style={td}>{r.b}</td>
+                                            {dirCell(r.dir)}
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </>}
+                    </div>
+                ) : (
+                    <div style={{ display: "grid", gridTemplateColumns: "240px 1fr", gap: 32, padding: "0 32px 32px", flex: 1, minHeight: 0 }}>
+                        <nav aria-label="Systems" style={{ overflowY: "auto", display: "flex", flexDirection: "column", gap: 2 }}>
+                            {notes.length > 0 && navItem(ABOUT, "About this version")}
+                            {GROUP_ORDER.map(g => {
+                                const list = ordered.filter(s => groupOf(s) === g);
+                                return list.length > 0 && (
+                                    <div key={g} style={{ marginTop: 16 }}>
+                                        <div style={{ ...eyebrow, padding: "0 12px 4px" }}>{GROUP_LABELS[g]}</div>
+                                        {list.map(s => navItem(s.id, s.name))}
                                     </div>
-                                </details>
-                            ))}
+                                );
+                            })}
+                        </nav>
+                        <div style={{ overflowY: "auto", fontSize: 13, minWidth: 0 }}>
+                            {sel === ABOUT || !current ? (
+                                <>
+                                    <h3 style={{ ...HEAD, fontSize: 18, marginBottom: 12 }}>About this version</h3>
+                                    <ul style={{ margin: 0, paddingLeft: 16, ...muted, lineHeight: 1.6, display: "flex", flexDirection: "column", gap: 4 }}>
+                                        {notes.map(n => <li key={n}>{n}</li>)}
+                                    </ul>
+                                </>
+                            ) : (() => {
+                                const rows = rowsOf(current);
+                                const cancer = groupOf(current) === "cancer";
+                                const nAreas = Object.keys(current.processes).length;
+                                return (
+                                    <>
+                                        <h3 style={{ ...HEAD, fontSize: 18 }}>{current.name}</h3>
+                                        <div style={{ fontSize: 13, ...muted, marginTop: 4, ...NUM }}>
+                                            {GROUP_LABELS[groupOf(current)]} · {plural(new Set(rows.map(r => bmKey(r.b))).size, "biomarker")}{cancer ? "" : ` · ${plural(nAreas, "health area")}`}
+                                        </div>
+                                        {legend}
+                                        <table style={{ borderCollapse: "collapse", width: "100%" }}>
+                                            <thead><tr>{!cancer && <th style={th}>Health area</th>}<th style={th}>Biomarker</th><th style={th}>Direction</th></tr></thead>
+                                            <tbody>
+                                                {rows.map((r, i) => {
+                                                    // Show each health area once, with space above it, so its biomarkers read as a group.
+                                                    const first = i === 0 || rows[i - 1].area !== r.area;
+                                                    const gap = { paddingTop: first && i > 0 ? 16 : 4 };
+                                                    return (
+                                                        <tr key={i}>
+                                                            {!cancer && <td style={{ ...td, ...gap, fontWeight: 500, width: "34%" }}>{first ? r.area : ""}</td>}
+                                                            <td style={{ ...td, ...gap }}>{r.b}</td>
+                                                            {dirCell(r.dir, { ...gap, width: 96 })}
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </>
+                                );
+                            })()}
                         </div>
-                    ))}
-                </div>
+                    </div>
+                )}
             </div>
         </div>
     );
