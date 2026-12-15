@@ -47,6 +47,8 @@ const tierOf = (score, greenCutoff, redCutoff) => {
     const f = Math.floor(score);
     return f >= greenCutoff ? "green" : f >= redCutoff ? "yellow" : "red";
 };
+// Cut-offs are fixed on this page: it compares versions, it isn't for tuning colour thresholds.
+const SYS_GREEN = 91, SYS_RED = 70;
 const compositeTier = score => {
     if (score == null) return null;
     const c = CANCER_CLASSIFICATIONS.find(c => score >= c.min) ?? CANCER_CLASSIFICATIONS[CANCER_CLASSIFICATIONS.length - 1];
@@ -271,7 +273,7 @@ function ChangeCell({ base, cell }) {
             <div style={{ display: "flex", gap: 12, alignItems: "center", fontSize: 13, color: MY.darkBlue }}>
                 <FlipBar trans={t} />
                 {t.matched === 0 ? <span style={{ ...muted, minWidth: 150 }}>No matched clients</span>
-                    : flips === 0 ? <span style={{ ...muted, minWidth: 150 }}>No one changed tier</span>
+                    : flips === 0 ? <span style={{ ...muted, minWidth: 150 }}>No one changed colour</span>
                     : <span style={{ display: "flex", gap: 12, ...NUM, flex: "0 0 auto", minWidth: 150 }}>
                         {t.worse > 0 && <span style={{ fontWeight: 500 }}><Worse /> {t.worse} worse</span>}
                         {t.better > 0 && <span style={{ fontWeight: 500 }}><Better /> {t.better} better</span>}
@@ -331,12 +333,12 @@ function RowDetail({ row, versions, labelFor, diffFor }) {
                     </div>
                 );
             })}
-            {candidates.length === 0 && <div style={{ fontSize: 12, ...muted }}>Add a second version with this {row.id === COMPOSITE_ID ? "score" : "system"} to see tier changes.</div>}
+            {candidates.length === 0 && <div style={{ fontSize: 12, ...muted }}>Add a second version with this {row.id === COMPOSITE_ID ? "score" : "system"} to see colour changes.</div>}
             {candidates.map(({ c, v }) => {
                 const list = showAll ? c.trans.flipped : c.trans.flipped.slice(0, 15);
                 if (c.trans.flipped.length === 0) return (
                     <div key={v.uid} style={{ fontSize: 12, ...muted }}>
-                        <strong style={{ color: MY.darkBlue }}>{versions[0].name}</strong> to <strong style={{ color: MY.darkBlue }}>{v.name}</strong>: no clients changed tier.
+                        <strong style={{ color: MY.darkBlue }}>{versions[0].name}</strong> to <strong style={{ color: MY.darkBlue }}>{v.name}</strong>: no clients changed colour.
                     </div>
                 );
                 return (
@@ -348,7 +350,7 @@ function RowDetail({ row, versions, labelFor, diffFor }) {
                             <TransitionMatrix matrix={c.trans.matrix} />
                         </div>
                         <div style={{ minWidth: 280 }}>
-                            <div style={{ fontSize: 12, ...muted, marginBottom: 8 }}>Clients who changed tier ({c.trans.flipped.length})</div>
+                            <div style={{ fontSize: 12, ...muted, marginBottom: 8 }}>Clients who changed colour ({c.trans.flipped.length})</div>
                             {c.trans.flipped.length === 0 ? <div style={{ fontSize: 12, ...muted }}>None</div> : (
                                 <div style={{ display: "grid", gridTemplateColumns: "auto auto auto", columnGap: 20, rowGap: 4, fontSize: 12, ...NUM, alignItems: "center" }}>
                                     {list.map(f => [
@@ -618,11 +620,6 @@ function AssocPreview({ title, date, notes, systems, onClose }) {
     );
 }
 
-function NumberInput({ value, onChange, label }) {
-    return <input type="number" min={0} max={100} value={value} aria-label={label} onChange={e => onChange(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
-        style={{ ...control, ...NUM, background: MY.lightBlue, width: 52, padding: "4px 8px" }} />;
-}
-
 // useMemo keyed on a variable-length list of values (compared item by item) plus fixed deps.
 function useStable(items, deps, compute) {
     const ref = useRef(null);
@@ -640,7 +637,7 @@ const LEVELS = [
     { id: "none", title: "No change", empty: "" },
 ];
 
-export default function VersionCompare({ versions, setVersions, browserSystems, sysYellowCutoff, setSysYellowCutoff, sysRedCutoff, setSysRedCutoff, procYellowCutoff, procRedCutoff }) {
+export default function VersionCompare({ versions, setVersions, browserSystems }) {
     const [groupFilter, setGroupFilter] = useState("all");
     const [expanded, setExpanded] = useState(() => new Set());
     // Association version open in the preview popup, or null.
@@ -675,10 +672,10 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
     };
 
     // One row per system across all versions (union, baseline order first), plus the cancer composite.
-    const rows = useStable(scored.map(e => e.result), [sysYellowCutoff, sysRedCutoff, procYellowCutoff, procRedCutoff], () => {
+    const rows = useStable(scored.map(e => e.result), [], () => {
         if (!ready.length) return [];
-        const sysClassify = s => tierOf(s, sysYellowCutoff, sysRedCutoff);
-        const procClassify = s => tierOf(s, procYellowCutoff, procRedCutoff);
+        const sysClassify = s => tierOf(s, SYS_GREEN, SYS_RED);
+        const procClassify = s => tierOf(s, SYS_GREEN, SYS_RED);
         const meta = new Map();
         scored.forEach(e => e.systems.forEach(s => { if (!meta.has(s.id)) meta.set(s.id, { id: s.id, name: s.name, group: s.group ?? "health", procNames: [] }); }));
         scored.forEach(e => e.systems.forEach(s => {
@@ -766,11 +763,11 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
     };
 
     const exportClients = () => {
-        const header = ["client_id", "client", "group", "system", ...ready.flatMap(v => [`${v.name} score`, `${v.name} tier`])];
+        const header = ["client_id", "client", "group", "system", ...ready.flatMap(v => [`${v.name} score`, `${v.name} colour`])];
         const out = [header];
         const pids = [...new Set(ready.flatMap(v => Object.keys(v.clients)))];
         rows.forEach(r => {
-            const classify = r.id === COMPOSITE_ID ? compositeTier : s => tierOf(s, sysYellowCutoff, sysRedCutoff);
+            const classify = r.id === COMPOSITE_ID ? compositeTier : s => tierOf(s, SYS_GREEN, SYS_RED);
             const maps = scored.map(e => r.id === COMPOSITE_ID ? e.result.composite : e.result.bySys.get(r.id));
             pids.forEach(pid => {
                 out.push([pid, labelFor(pid), GROUP_LABELS[r.group] ?? r.group, r.name, ...maps.flatMap(m => {
@@ -827,7 +824,7 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
             <header style={{ marginBottom: 48 }}>
                 <h1 style={{ ...HEAD, fontSize: 28 }}>Version Compare</h1>
                 <p style={{ fontSize: 14, ...muted, marginTop: 8, lineHeight: 1.6 }}>
-                    Score the same cohort under different versions and see which scores move clients between colour tiers.
+                    Score the same cohort under different versions and see which scores move clients between colours.
                     Each version takes its own client file (that's where reference ranges come from), an association version and a set of weights.
                     Every version is compared with the baseline. Clients are matched across files by barcode, then test ID, then MY ID.
                 </p>
@@ -858,7 +855,7 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                 ) : (
                     <>
                         <p style={{ fontSize: 13, ...muted, marginBottom: 20, lineHeight: 1.6 }}>
-                            The bar shows the share of clients who moved to a worse tier (left) or a better tier (right) compared with {ready[0].name}.
+                            The bar shows the share of clients who moved to a worse colour (left) or a better colour (right) compared with {ready[0].name}.
                         </p>
 
                         {/* Summary tiles: the one place cards are used for results. Plain facts, no thresholds. */}
@@ -869,7 +866,7 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                             </a>
                             <div style={tile}>
                                 <div style={tileNum}>{flippedClients} <span style={tileOf}>of {matchedClients}</span></div>
-                                <div style={tileLabel}>Clients who changed tier in at least one score</div>
+                                <div style={tileLabel}>Clients who changed colour in at least one score</div>
                             </div>
                             {largest && flipsIn(largest.cell) > 0 ? (
                                 <button onClick={() => openRow(largest.row.id)} title="Show this score" style={{ ...tile, border: "none", textAlign: "left", cursor: "pointer", fontFamily: FONT }}>
@@ -883,7 +880,7 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                             ) : (
                                 <div style={tile}>
                                     <div style={{ ...HEAD, fontSize: 20, lineHeight: 1.2 }}>None</div>
-                                    <div style={tileLabel}>Largest move: no clients changed tier</div>
+                                    <div style={tileLabel}>Largest move: no clients changed colour</div>
                                 </div>
                             )}
                         </div>
@@ -902,10 +899,12 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                                 </span>
                             </div>
                             <div style={{ fontSize: 12, ...muted, display: "flex", flexDirection: "column", gap: 8, paddingTop: 16, borderTop: `1px solid ${MY.rule}` }}>
-                                <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                                    System tiers: green from <NumberInput value={sysYellowCutoff} onChange={setSysYellowCutoff} label="Green from" />
-                                    red below <NumberInput value={sysRedCutoff} onChange={setSysRedCutoff} label="Red below" />
-                                    Cancer Score uses its own {CANCER_CLASSIFICATIONS.map(c => c.min).filter(Boolean).join("/")} scale.
+                                <span style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+                                    <span style={muted}>Colours:</span>
+                                    <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Dot tier="green" />Green {SYS_GREEN} and up</span>
+                                    <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Dot tier="yellow" />Yellow {SYS_RED} to {SYS_GREEN - 1}</span>
+                                    <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Dot tier="red" />Red below {SYS_RED}</span>
+                                    <span>Cancer Score: green from {CANCER_CLASSIFICATIONS[0].min}, red below {CANCER_CLASSIFICATIONS[1].min}.</span>
                                 </span>
                             </div>
                         </div>

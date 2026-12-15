@@ -27,8 +27,6 @@ function loadBrowserAssociations() {
 
 function CompareApp() {
     const [versions, setVersions] = useState(() => [makeVersion(1), makeVersion(2)]);
-    const [sysYellowCutoff, setSysYellowCutoff] = useState(91);
-    const [sysRedCutoff, setSysRedCutoff] = useState(70);
     const browserSystems = useMemo(loadBrowserAssociations, []);
     return (
         <div style={{ minHeight: "100vh", background: MY.lightBlue, fontFamily: FONT, color: MY.darkBlue }}>
@@ -40,9 +38,7 @@ function CompareApp() {
                 <a href="../" style={{ marginLeft: "auto", fontSize: 13, color: MY.aquamarine, textUnderlineOffset: 3 }}>Open the Scoring Workbench</a>
                 </div>
             </nav>
-            <VersionCompare versions={versions} setVersions={setVersions} browserSystems={browserSystems}
-                sysYellowCutoff={sysYellowCutoff} setSysYellowCutoff={setSysYellowCutoff} sysRedCutoff={sysRedCutoff} setSysRedCutoff={setSysRedCutoff}
-                procYellowCutoff={91} procRedCutoff={70} />
+            <VersionCompare versions={versions} setVersions={setVersions} browserSystems={browserSystems} />
         </div>
     );
 }
