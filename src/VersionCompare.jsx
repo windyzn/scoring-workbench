@@ -209,6 +209,18 @@ const secondaryButton = { padding: "8px 12px", fontSize: 12, fontFamily: FONT, b
 const control = { padding: "4px 8px", fontSize: 12, fontFamily: FONT, border: "none", borderRadius: 8, background: MY.serenity, color: MY.darkBlue };
 
 // ─── Small pieces ─────────────────────────────────────────────────────────────
+function ColourKey({ label, green, red, labelWidth }) {
+    const item = { display: "inline-flex", gap: 4, alignItems: "center" };
+    return (
+        <span style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+            <span style={{ minWidth: labelWidth }}>{label}</span>
+            <span style={item}><Dot tier="green" />Green {green} and up</span>
+            <span style={item}><Dot tier="yellow" />Yellow {red} to {green - 1}</span>
+            <span style={item}><Dot tier="red" />Red below {red}</span>
+        </span>
+    );
+}
+
 function Dot({ tier, size = 8 }) {
     return <span aria-hidden style={{ display: "inline-block", width: size, height: size, borderRadius: "50%", background: TIER_FILL[tier], flexShrink: 0 }} />;
 }
@@ -779,15 +791,7 @@ export default function VersionCompare({ versions, setVersions, browserSystems }
         downloadCSV("version_compare_clients.csv", out);
     };
 
-    const matchNote = i => {
-        if (i === 0 || !ready[0]) return null;
-        const base = new Set(Object.keys(ready[0].clients));
-        const ids = Object.keys(ready[i].clients);
-        const matched = ids.filter(id => base.has(id)).length;
-        return `${matched} of ${ids.length} clients match`;
-    };
-
-    // Group filter: plain text options; the active one is Dark Blue, since it sits on the Serenity controls panel.
+    // Group filter tabs: the active one is Dark Blue with an underline on the results rule.
     const tab = active => ({ padding: "8px 0 12px", marginBottom: -1, fontSize: 14, border: "none", borderBottom: `2px solid ${active ? MY.darkBlue : "transparent"}`, cursor: "pointer", fontFamily: FONT, background: "transparent", color: active ? MY.darkBlue : MY.darkBlueGrey, fontWeight: active ? 500 : 400 });
     const tile = { background: MY.serenity, color: MY.darkBlue, borderRadius: 12, padding: "16px 24px", textDecoration: "none", display: "block" };
     const tileNum = { ...HEAD, ...NUM, fontSize: 32, lineHeight: 1 };
@@ -900,26 +904,17 @@ export default function VersionCompare({ versions, setVersions, browserSystems }
                                 <button onClick={exportClients} style={secondaryButton}>Export client scores CSV</button>
                             </span>
                         </div>
-                        <div style={{ fontSize: 12, ...muted, display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap", padding: "16px 12px 32px" }}>
-                            <span>Colours:</span>
-                            <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Dot tier="green" />Green {SYS_GREEN} and up</span>
-                            <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Dot tier="yellow" />Yellow {SYS_RED} to {SYS_GREEN - 1}</span>
-                            <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Dot tier="red" />Red below {SYS_RED}</span>
-                            <span>Cancer Score: green from {CANCER_CLASSIFICATIONS[0].min}, red below {CANCER_CLASSIFICATIONS[1].min}.</span>
+                        {/* Colour key for the rows on this tab. Cancer processes use the system cut-offs;
+                            only the Cancer Score has its own scale, so the Cancer tab shows both. */}
+                        <div style={{ fontSize: 12, ...muted, display: "flex", flexDirection: "column", gap: 8, padding: "16px 12px 0" }}>
+                            {groupFilter === "cancer" ? <>
+                                <ColourKey label="Cancer processes:" labelWidth={112} green={SYS_GREEN} red={SYS_RED} />
+                                <ColourKey label="Cancer Score:" labelWidth={112} green={CANCER_CLASSIFICATIONS[0].min} red={CANCER_CLASSIFICATIONS[1].min} />
+                            </> : <ColourKey label="Colours:" green={SYS_GREEN} red={SYS_RED} />}
                         </div>
 
                         <div style={{ overflowX: "auto" }}>
                             <div style={{ minWidth: 260 + compare.length * 344 }}>
-                                <div style={{ display: "grid", gridTemplateColumns: colTemplate, columnGap: 24, padding: "0 12px" }}>
-                                    <div style={{ ...eyebrow, alignSelf: "end" }}>Score</div>
-                                    {compare.map((v, i) => (
-                                        <div key={v.uid}>
-                                            <div style={{ fontSize: 15, fontWeight: 500, color: MY.darkBlue }}>{v.name || `Version ${i + 2}`} <span style={{ fontSize: 12, fontWeight: 400, ...muted }}>vs {ready[0].name}</span></div>
-                                            <div style={{ fontSize: 11, ...muted, marginTop: 4, lineHeight: 1.4 }}>{assocLabel(v)} · {weightsLabel(v)} · {matchNote(i + 1)}</div>
-                                        </div>
-                                    ))}
-                                </div>
-
                                 {LEVELS.map(l => (
                                     <div key={l.id} id={`vc-${l.id}`} style={{ scrollMarginTop: 72 }}>
                                         <h3 style={{ ...HEAD, fontSize: 18, padding: "48px 12px 8px", display: "flex", gap: 8, alignItems: "baseline" }}>
