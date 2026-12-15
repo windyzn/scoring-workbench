@@ -1402,6 +1402,40 @@ function makeProfile(id, name, params) {
 }
 
 // ─── App ──────────────────────────────────────────────────────────────────────
+// ─── Top bar pieces ───────────────────────────────────────────────────────────
+const topBarBtn = { background: "transparent", border: "1px solid #2d607e", color: C.iceMid, padding: "4px 10px", borderRadius: 6, fontSize: 11, cursor: "pointer", whiteSpace: "nowrap", fontFamily: "inherit" };
+
+// A top-bar button that opens a small menu. Closes on a pick, a click outside, or Escape.
+function TopBarMenu({ label, title, items, tutorialId }) {
+    const [open, setOpen] = useState(false);
+    const ref = useRef(null);
+    useEffect(() => {
+        if (!open) return;
+        const onDown = e => { if (!ref.current?.contains(e.target)) setOpen(false); };
+        const onKey = e => { if (e.key === "Escape") setOpen(false); };
+        document.addEventListener("mousedown", onDown);
+        document.addEventListener("keydown", onKey);
+        return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+    }, [open]);
+    return (
+        <div ref={ref} style={{ position: "relative" }}>
+            <button data-tutorial={tutorialId} onClick={() => setOpen(o => !o)} title={title} aria-label={title} aria-haspopup="menu" aria-expanded={open}
+                style={{ ...topBarBtn, background: open ? "#1e4560" : "transparent" }}>{label}</button>
+            {open && (
+                <div role="menu" style={{ position: "absolute", right: 0, top: "calc(100% + 6px)", minWidth: 200, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: "0 6px 20px rgba(24,55,75,0.18)", padding: 4, zIndex: 60 }}>
+                    {items.map(it => (
+                        <button key={it.label} role="menuitem" onClick={() => { setOpen(false); it.onClick(); }}
+                            onMouseEnter={e => { e.currentTarget.style.background = C.iceLight; }} onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}
+                            style={{ display: "block", width: "100%", textAlign: "left", background: "transparent", border: "none", borderRadius: 6, padding: "8px 12px", fontSize: 12, color: C.textPrimary, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
+                            {it.label}
+                        </button>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
 export default function App() {
     const [clients, setClients] = useState({ "DEMO-healthy": DEMO_HEALTHY, "DEMO-typical": DEMO_TYPICAL, "DEMO-unhealthy": DEMO_UNHEALTHY });
     const [clientId, setClientId] = useState(DEMO_CLIENT_ID);
@@ -1938,7 +1972,7 @@ export default function App() {
             }}>
                 <span onClick={() => { setClients({ "DEMO-healthy": DEMO_HEALTHY, "DEMO-typical": DEMO_TYPICAL, "DEMO-unhealthy": DEMO_UNHEALTHY }); setDemoLoaded(false); setActiveView("aggregate"); }} style={{ fontSize: 20, color: C.teal, fontFamily: T.display, fontStyle: "italic", cursor: "pointer" }} title="Back to home">my</span>
                 <div style={{ width: 1, height: 20, background: "#ffffff22" }} />
-                <span style={{ fontSize: 10, color: C.iceLight, letterSpacing: "0.18em", textTransform: "uppercase" }}>Scoring Workbench</span>
+                <span className="wb-title" style={{ fontSize: 10, color: C.iceLight, letterSpacing: "0.18em", textTransform: "uppercase", whiteSpace: "nowrap" }}>Scoring Workbench</span>
                 <div data-tutorial="view-toggle" style={{ display: "flex", background: "#1a3e55", borderRadius: 6, padding: 2, marginLeft: 8 }}>
                     {[["client", "Adjust Weighting"], ["aggregate", "Aggregate Statistics"], ["associations", "Associations"]].map(([v, l]) => (
                         <button key={v} onClick={() => {
@@ -1959,29 +1993,32 @@ export default function App() {
                             borderRadius: 5, border: "none", cursor: "pointer", fontFamily: T.body,
                             background: activeView === v ? C.teal : "transparent",
                             color: activeView === v ? C.navy : C.iceMid,
-                            fontWeight: activeView === v ? 700 : 400, transition: "all 0.15s"
+                            fontWeight: activeView === v ? 700 : 400, transition: "all 0.15s", whiteSpace: "nowrap"
                         }}>{l}</button>
                     ))}
                 </div>
+                <a href={`${import.meta.env.BASE_URL}compare/`} title="Compare scores across association versions, reference ranges and weights"
+                    style={{ fontSize: 11, color: C.iceMid, textDecoration: "none", whiteSpace: "nowrap" }}>Version Compare ↗</a>
                 <div style={{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center" }}>
-                    <select data-tutorial="profile-selector" value={activeProfileId} onChange={e => setActiveProfileId(e.target.value)}
+                    {/* Profile: pick, save, and a menu for the less frequent actions. */}
+                    <select data-tutorial="profile-selector" value={activeProfileId} onChange={e => setActiveProfileId(e.target.value)} title="Weighting profile"
                         style={{
                             background: "#1e4560", border: `1px solid #2d607e`, color: C.iceLight,
                             padding: "4px 8px", borderRadius: 6, fontSize: 11, cursor: "pointer", maxWidth: 150
                         }}>
                         {profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                     </select>
-                    <button data-tutorial="save-profile-btn" onClick={() => { setSaveModal(true); setTutorialStep(prev => prev === 5 ? 6 : prev); }} style={{ background: "transparent", border: `1px solid #2d607e`, color: C.iceMid, padding: "4px 10px", borderRadius: 6, fontSize: 11, cursor: "pointer" }}>Save Profile</button>
-                    <button data-tutorial="manage-profiles-btn" onClick={() => { setEditingId(null); setProfileModal(true); setTutorialStep(prev => prev === 12 ? 13 : prev); }} style={{ background: "transparent", border: `1px solid #2d607e`, color: C.iceMid, padding: "4px 10px", borderRadius: 6, fontSize: 11, cursor: "pointer" }}>Manage Profiles</button>
-                    <button onClick={resetWeights} style={{ background: "transparent", border: `1px solid #2d607e`, color: C.iceMid, padding: "4px 10px", borderRadius: 6, fontSize: 11, cursor: "pointer" }}>↺ Reset</button>
-                    <a href={`${import.meta.env.BASE_URL}compare/`} title="Compare scores across association versions, reference ranges and weights"
-                        style={{ background: "transparent", border: `1px solid #2d607e`, color: C.iceMid, padding: "4px 10px", borderRadius: 6, fontSize: 11, cursor: "pointer", textDecoration: "none" }}>Version Compare</a>
-                    <button onClick={() => setFormulasModal(true)} title="Scoring formulas"
-                        style={{ background: "transparent", border: `1px solid #2d607e`, color: C.iceMid, padding: "4px 9px", borderRadius: 6, fontSize: 12, cursor: "pointer", fontWeight: 700 }}>ℹ</button>
-                    <button onClick={() => setChangelogModal(true)} title="What's changed — scoring math & biomarker associations"
-                        style={{ background: "transparent", border: `1px solid #2d607e`, color: C.iceMid, padding: "4px 9px", borderRadius: 6, fontSize: 12, cursor: "pointer", fontWeight: 700 }}>c</button>
-                    <button onClick={() => { setTutorialStep(0); setShowTutorial(true); }} title="Show tutorial"
-                        style={{ background: "transparent", border: `1px solid #2d607e`, color: C.iceMid, padding: "4px 9px", borderRadius: 6, fontSize: 12, cursor: "pointer", fontWeight: 700 }}>?</button>
+                    <button data-tutorial="save-profile-btn" onClick={() => { setSaveModal(true); setTutorialStep(prev => prev === 5 ? 6 : prev); }} title="Save the current weights as a profile" style={topBarBtn}>Save</button>
+                    <TopBarMenu label="⋯" title="More profile actions" tutorialId="manage-profiles-btn" items={[
+                        { label: "Manage profiles", onClick: () => { setEditingId(null); setProfileModal(true); setTutorialStep(prev => prev === 12 ? 13 : prev); } },
+                        { label: "Reset weights to default", onClick: resetWeights },
+                    ]} />
+                    <div style={{ width: 1, height: 20, background: "#ffffff22", margin: "0 4px" }} />
+                    <TopBarMenu label="Help ▾" title="Formulas, changes and tutorial" items={[
+                        { label: "Scoring formulas", onClick: () => setFormulasModal(true) },
+                        { label: "What's changed", onClick: () => setChangelogModal(true) },
+                        { label: "Show tutorial", onClick: () => { setTutorialStep(0); setShowTutorial(true); } },
+                    ]} />
                     {hasData && <select value={clientId} onChange={e => setClientId(e.target.value)}
                         style={{ background: "#1e4560", border: `1px solid #2d607e`, color: C.iceLight, padding: "4px 10px", borderRadius: 6, fontSize: 11, cursor: "pointer" }}>
                         {Object.keys(clients).map(pid => {
@@ -1990,7 +2027,7 @@ export default function App() {
                             return <option key={pid} value={pid}>{label}</option>;
                         })}
                     </select>}
-                    <button onClick={() => { setUploadModal(true); setUploadModalStage("choose"); setUploadWeightName(""); setUploadWeightErr(""); }} style={{ background: C.teal, border: "none", color: C.navy, padding: "5px 14px", borderRadius: 6, fontSize: 11, cursor: "pointer", fontWeight: 700 }}>
+                    <button onClick={() => { setUploadModal(true); setUploadModalStage("choose"); setUploadWeightName(""); setUploadWeightErr(""); }} style={{ background: C.teal, border: "none", color: C.navy, padding: "5px 14px", borderRadius: 6, fontSize: 11, cursor: "pointer", fontWeight: 700, whiteSpace: "nowrap" }}>
                         {hasData ? "+ Data" : "Upload Data"}
                     </button>
                     <input ref={fileRef} type="file" accept=".csv" style={{ display: "none" }} onChange={e => { handleFile(e.target.files[0]); e.target.value = ""; }} />
@@ -2468,7 +2505,7 @@ export default function App() {
                     {
                         title: "Step 13 of 15 · Manage Profiles",
                         body: "Open the Profile Manager to rename, duplicate, or delete profiles.",
-                        cta: "👆 Click 'Manage Profiles' in the top bar",
+                        cta: "👆 Click ⋯ next to the profile, then 'Manage profiles'",
                         spotlight: "manage-profiles-btn", advance: "auto"
                     },
                     // 13
