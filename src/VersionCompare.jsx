@@ -246,18 +246,18 @@ function AssocChangeList({ d }) {
     );
 }
 
-// "Green 42% → 8%", bold when the move is big.
-function TierMove({ tier, from, to, bigAt }) {
-    const big = Math.abs(to - from) >= bigAt;
+// "Green 42% → 8%", bold when the share moved.
+function TierMove({ tier, from, to }) {
+    const moved = Math.abs(to - from) >= 0.05;
     return (
-        <span style={{ display: "inline-flex", gap: 4, alignItems: "center", ...NUM, color: big ? MY.darkBlue : MY.darkBlueGrey, fontWeight: big ? 500 : 400 }}>
+        <span style={{ display: "inline-flex", gap: 4, alignItems: "center", ...NUM, color: moved ? MY.darkBlue : MY.darkBlueGrey, fontWeight: moved ? 500 : 400 }}>
             <Dot tier={tier} />{TIER_LABEL[tier]} {fmtPct(from)} → {fmtPct(to)}
         </span>
     );
 }
 
 // What changed for one score between the baseline and one other version.
-function ChangeCell({ base, cell, bigAt }) {
+function ChangeCell({ base, cell }) {
     if (cell.missing && base.missing) return <div style={{ fontSize: 12, ...muted }}>Not scored</div>;
     if (cell.missing) return <div style={{ fontSize: 13, fontWeight: 500, color: MY.darkBlue }}>Not in this association version</div>;
     if (base.missing) return <div style={{ fontSize: 13, fontWeight: 500, color: MY.darkBlue }}>New in this version</div>;
@@ -278,8 +278,8 @@ function ChangeCell({ base, cell, bigAt }) {
                     </span>}
             </div>
             <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 12 }}>
-                <TierMove tier="green" from={base.dist.pct.green} to={cell.dist.pct.green} bigAt={bigAt} />
-                <TierMove tier="red" from={base.dist.pct.red} to={cell.dist.pct.red} bigAt={bigAt} />
+                <TierMove tier="green" from={base.dist.pct.green} to={cell.dist.pct.green} />
+                <TierMove tier="red" from={base.dist.pct.red} to={cell.dist.pct.red} />
             </div>
         </div>
     );
@@ -312,7 +312,7 @@ function TransitionMatrix({ matrix }) {
     );
 }
 
-function RowDetail({ row, versions, labelFor, bigAt, diffFor }) {
+function RowDetail({ row, versions, labelFor, diffFor }) {
     const [showAll, setShowAll] = useState(false);
     const candidates = row.cells.slice(1).map((c, i) => ({ c, v: versions[i + 1] })).filter(({ c }) => !c.missing && c.trans);
     // Association changes for this system, for each version on a different association set.
@@ -385,8 +385,8 @@ function RowDetail({ row, versions, labelFor, bigAt, diffFor }) {
                                             : !pc.dist.n || !b.dist.n ? <span style={muted}>No scores</span>
                                             : Math.max(...["green", "red"].map(k => Math.abs(pc.dist.pct[k] - b.dist.pct[k]))) < 0.05 ? <span style={muted}>No change</span>
                                             : <>
-                                                <TierMove tier="green" from={b.dist.pct.green} to={pc.dist.pct.green} bigAt={bigAt} />
-                                                <TierMove tier="red" from={b.dist.pct.red} to={pc.dist.pct.red} bigAt={bigAt} />
+                                                <TierMove tier="green" from={b.dist.pct.green} to={pc.dist.pct.green} />
+                                                <TierMove tier="red" from={b.dist.pct.red} to={pc.dist.pct.red} />
                                             </>}
                                     </div>
                                 )),
@@ -636,16 +636,12 @@ function useStable(items, deps, compute) {
 
 // ─── View ─────────────────────────────────────────────────────────────────────
 const LEVELS = [
-    { id: "big", title: "Big changes", empty: "No big changes." },
-    { id: "small", title: "Small changes", empty: "No small changes." },
+    { id: "changed", title: "Changed", empty: "No scores changed." },
     { id: "none", title: "No change", empty: "" },
 ];
 
 export default function VersionCompare({ versions, setVersions, browserSystems, sysYellowCutoff, setSysYellowCutoff, sysRedCutoff, setSysRedCutoff, procYellowCutoff, procRedCutoff }) {
     const [groupFilter, setGroupFilter] = useState("all");
-    // A change is big when the green or red share moves by this many points, or this share of
-    // matched clients changes tier.
-    const [bigAt, setBigAt] = useState(10);
     const [expanded, setExpanded] = useState(() => new Set());
     // Association version open in the preview popup, or null.
     const [preview, setPreview] = useState(null);
@@ -723,14 +719,32 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
         return out;
     });
 
-    // A system dropping out of (or joining) an association version always counts as big.
-    const levelOf = r => r.missingDiff || r.size >= bigAt ? "big" : r.changed ? "small" : "none";
+    const levelOf = r => r.changed ? "changed" : "none";
     const groups = [...new Set(rows.map(r => r.group))];
     const shown = rows.filter(r => groupFilter === "all" || r.group === groupFilter);
     const byLevel = Object.fromEntries(LEVELS.map(l => [l.id, shown.filter(r => levelOf(r) === l.id)
         .sort((a, b) => Number(b.missingDiff) - Number(a.missingDiff) || b.size - a.size)]));
 
     const toggle = id => setExpanded(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
+
+    // Summary facts for the tiles, over the scores shown by the group filter.
+    // Clients: those in the baseline and at least one other version; a client counts as changed
+    // when any shown score puts them in a different tier in any version.
+    const matchedClients = ready.length > 1 ? (() => {
+        const others = new Set(ready.slice(1).flatMap(v => Object.keys(v.clients)));
+        return Object.keys(ready[0].clients).filter(id => others.has(id)).length;
+    })() : 0;
+    const flippedClients = new Set(shown.flatMap(r => r.cells.flatMap(c => c.trans ? c.trans.flipped.map(f => f.pid) : []))).size;
+    // Largest move: the score where the most clients changed tier in one version.
+    const flipsIn = c => c?.trans ? c.trans.worse + c.trans.better : 0;
+    const largest = byLevel.changed.reduce((best, r) => {
+        const cell = r.cells.slice(1).reduce((a, c) => flipsIn(c) > flipsIn(a) ? c : a, r.cells[1]);
+        return !best || flipsIn(cell) > flipsIn(best.cell) ? { row: r, cell } : best;
+    }, null);
+    const openRow = id => {
+        setExpanded(prev => new Set(prev).add(id));
+        requestAnimationFrame(() => document.getElementById(`vc-row-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    };
 
     const assocLabel = v => v.assocId === BROWSER_ASSOC ? "This browser's associations" : `${v.assocId} · ${FROZEN.find(a => a.id === v.assocId)?.label ?? ""}`;
 
@@ -778,13 +792,17 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
 
     // Group filter: plain text options; the active one is Dark Blue, since it sits on the Serenity controls panel.
     const segment = active => ({ padding: "4px 12px", fontSize: 12, borderRadius: 8, border: "none", cursor: "pointer", fontFamily: FONT, background: active ? MY.darkBlue : "transparent", color: active ? MY.white : MY.darkBlue, fontWeight: active ? 500 : 400 });
+    const tile = { background: MY.serenity, color: MY.darkBlue, borderRadius: 12, padding: "16px 24px", textDecoration: "none", display: "block" };
+    const tileNum = { ...HEAD, ...NUM, fontSize: 32, lineHeight: 1 };
+    const tileOf = { fontFamily: FONT, fontWeight: 400, fontSize: 15, color: MY.darkBlueGrey };
+    const tileLabel = { fontSize: 13, marginTop: 8, color: MY.darkBlue, ...NUM };
     const compare = ready.slice(1);
     const colTemplate = `260px repeat(${compare.length}, minmax(320px, 1fr))`;
 
     const renderRow = r => {
         const open = expanded.has(r.id);
         return (
-            <div key={r.id} style={{ background: open ? MY.tint : "transparent", borderRadius: 8 }}>
+            <div key={r.id} id={`vc-row-${r.id}`} style={{ background: open ? MY.tint : "transparent", borderRadius: 8, scrollMarginTop: 72 }}>
                 <div onClick={() => toggle(r.id)} role="button" tabIndex={0} aria-expanded={open}
                     onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(r.id); } }}
                     className="vc-row"
@@ -796,9 +814,9 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                             {groupFilter === "all" && <span style={{ display: "block", fontSize: 11, ...muted, marginTop: 4 }}>{GROUP_LABELS[r.group] ?? r.group}</span>}
                         </span>
                     </div>
-                    {r.cells.slice(1).map((c, i) => <ChangeCell key={i} base={r.cells[0]} cell={c} bigAt={bigAt} />)}
+                    {r.cells.slice(1).map((c, i) => <ChangeCell key={i} base={r.cells[0]} cell={c} />)}
                 </div>
-                {open && <RowDetail row={r} versions={ready} labelFor={labelFor} bigAt={bigAt} diffFor={diffFor} />}
+                {open && <RowDetail row={r} versions={ready} labelFor={labelFor} diffFor={diffFor} />}
             </div>
         );
     };
@@ -843,14 +861,31 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                             The bar shows the share of clients who moved to a worse tier (left) or a better tier (right) compared with {ready[0].name}.
                         </p>
 
-                        {/* Summary tiles: the one place cards are used for results. */}
+                        {/* Summary tiles: the one place cards are used for results. Plain facts, no thresholds. */}
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24, marginBottom: 32 }}>
-                            {LEVELS.map(l => (
-                                <a key={l.id} href={`#vc-${l.id}`} style={{ background: l.id === "big" && byLevel.big.length ? MY.darkBlue : MY.serenity, color: l.id === "big" && byLevel.big.length ? MY.white : MY.darkBlue, borderRadius: 12, padding: "16px 24px", textDecoration: "none" }}>
-                                    <div style={{ ...HEAD, ...NUM, fontSize: 32, lineHeight: 1 }}>{byLevel[l.id].length}</div>
-                                    <div style={{ fontSize: 13, marginTop: 8 }}>{l.title}</div>
-                                </a>
-                            ))}
+                            <a href="#vc-changed" style={tile}>
+                                <div style={tileNum}>{byLevel.changed.length} <span style={tileOf}>of {shown.length}</span></div>
+                                <div style={tileLabel}>Scores that changed</div>
+                            </a>
+                            <div style={tile}>
+                                <div style={tileNum}>{flippedClients} <span style={tileOf}>of {matchedClients}</span></div>
+                                <div style={tileLabel}>Clients who changed tier in at least one score</div>
+                            </div>
+                            {largest && flipsIn(largest.cell) > 0 ? (
+                                <button onClick={() => openRow(largest.row.id)} title="Show this score" style={{ ...tile, border: "none", textAlign: "left", cursor: "pointer", fontFamily: FONT }}>
+                                    <div style={{ ...HEAD, fontSize: 20, lineHeight: 1.2 }}>{largest.row.name}</div>
+                                    <div style={tileLabel}>
+                                        Largest move: {largest.cell.trans.worse > 0 && <><Worse /> {largest.cell.trans.worse} worse</>}
+                                        {largest.cell.trans.worse > 0 && largest.cell.trans.better > 0 && ", "}
+                                        {largest.cell.trans.better > 0 && <><Better /> {largest.cell.trans.better} better</>}
+                                    </div>
+                                </button>
+                            ) : (
+                                <div style={tile}>
+                                    <div style={{ ...HEAD, fontSize: 20, lineHeight: 1.2 }}>None</div>
+                                    <div style={tileLabel}>Largest move: no clients changed tier</div>
+                                </div>
+                            )}
                         </div>
 
                         {/* Controls panel (Serenity, like the Versions panel). Inside it, fills step to Light Blue
@@ -867,10 +902,6 @@ export default function VersionCompare({ versions, setVersions, browserSystems, 
                                 </span>
                             </div>
                             <div style={{ fontSize: 12, ...muted, display: "flex", flexDirection: "column", gap: 8, paddingTop: 16, borderTop: `1px solid ${MY.rule}` }}>
-                                <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                                    Count a change as big from <NumberInput value={bigAt} onChange={v => setBigAt(Math.max(1, v))} label="Big change threshold" />
-                                    (points of green or red share, or percent of clients changing tier).
-                                </span>
                                 <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                                     System tiers: green from <NumberInput value={sysYellowCutoff} onChange={setSysYellowCutoff} label="Green from" />
                                     red below <NumberInput value={sysRedCutoff} onChange={setSysRedCutoff} label="Red below" />
