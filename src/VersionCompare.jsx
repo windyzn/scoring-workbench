@@ -453,7 +453,7 @@ function VersionCard({ v, index, hasBrowserAssoc, onChange, onRemove, onMakeBase
             </div>
             <div>
                 <div style={{ ...eyebrow, marginBottom: 4 }}>Associations</div>
-                <select value={v.assocId} onChange={e => onChange({ assocId: e.target.value })} style={field}>
+                <select className="vc-select" value={v.assocId} onChange={e => onChange({ assocId: e.target.value })} style={field}>
                     {FROZEN.map(a => <option key={a.id} value={a.id}>{a.id} · {a.label}</option>)}
                     {(hasBrowserAssoc || v.assocId === BROWSER_ASSOC) && <option value={BROWSER_ASSOC}>This browser's associations (workbench Associations tab)</option>}
                 </select>
@@ -788,7 +788,7 @@ export default function VersionCompare({ versions, setVersions, browserSystems }
     };
 
     // Group filter: plain text options; the active one is Dark Blue, since it sits on the Serenity controls panel.
-    const segment = active => ({ padding: "4px 12px", fontSize: 12, borderRadius: 8, border: "none", cursor: "pointer", fontFamily: FONT, background: active ? MY.darkBlue : "transparent", color: active ? MY.white : MY.darkBlue, fontWeight: active ? 500 : 400 });
+    const tab = active => ({ padding: "8px 0 12px", marginBottom: -1, fontSize: 14, border: "none", borderBottom: `2px solid ${active ? MY.darkBlue : "transparent"}`, cursor: "pointer", fontFamily: FONT, background: "transparent", color: active ? MY.darkBlue : MY.darkBlueGrey, fontWeight: active ? 500 : 400 });
     const tile = { background: MY.serenity, color: MY.darkBlue, borderRadius: 12, padding: "16px 24px", textDecoration: "none", display: "block" };
     const tileNum = { ...HEAD, ...NUM, fontSize: 32, lineHeight: 1 };
     const tileOf = { fontFamily: FONT, fontWeight: 400, fontSize: 15, color: MY.darkBlueGrey };
@@ -885,34 +885,32 @@ export default function VersionCompare({ versions, setVersions, browserSystems }
                             )}
                         </div>
 
-                        {/* Controls panel (Serenity, like the Versions panel). Inside it, fills step to Light Blue
-                            or Dark Blue, and one rule separates the filter row from the settings. */}
-                        <div style={{ background: MY.serenity, borderRadius: 12, padding: "16px 24px", marginBottom: 32 }}>
-                            <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "center", paddingBottom: 16 }}>
-                                <div role="group" aria-label="Filter by group" style={{ display: "flex", gap: 4 }}>
-                                    <button onClick={() => setGroupFilter("all")} style={segment(groupFilter === "all")}>All</button>
-                                    {groups.map(g => <button key={g} onClick={() => setGroupFilter(g)} style={segment(groupFilter === g)}>{GROUP_LABELS[g] ?? g}</button>)}
-                                </div>
-                                <span style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
-                                    <button onClick={exportSummary} style={{ ...secondaryButton, background: MY.lightBlue }}>Export summary CSV</button>
-                                    <button onClick={exportClients} style={{ ...secondaryButton, background: MY.lightBlue }}>Export client scores CSV</button>
-                                </span>
+                        {/* Tabs filter the results below. The tab row's rule is the one rule on the page;
+                            the active tab's bar sits on it. */}
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-end", borderBottom: `1px solid ${MY.rule}`, marginTop: 48 }}>
+                            <div role="tablist" aria-label="Filter by group" style={{ display: "flex", gap: 24, paddingLeft: 12 }}>
+                                {["all", ...groups].map(g => (
+                                    <button key={g} role="tab" aria-selected={groupFilter === g} onClick={() => setGroupFilter(g)} style={tab(groupFilter === g)}>
+                                        {g === "all" ? "All" : GROUP_LABELS[g] ?? g}
+                                    </button>
+                                ))}
                             </div>
-                            <div style={{ fontSize: 12, ...muted, display: "flex", flexDirection: "column", gap: 8, paddingTop: 16, borderTop: `1px solid ${MY.rule}` }}>
-                                <span style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-                                    <span style={muted}>Colours:</span>
-                                    <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Dot tier="green" />Green {SYS_GREEN} and up</span>
-                                    <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Dot tier="yellow" />Yellow {SYS_RED} to {SYS_GREEN - 1}</span>
-                                    <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Dot tier="red" />Red below {SYS_RED}</span>
-                                    <span>Cancer Score: green from {CANCER_CLASSIFICATIONS[0].min}, red below {CANCER_CLASSIFICATIONS[1].min}.</span>
-                                </span>
-                            </div>
+                            <span style={{ marginLeft: "auto", display: "flex", gap: 8, paddingBottom: 8 }}>
+                                <button onClick={exportSummary} style={secondaryButton}>Export summary CSV</button>
+                                <button onClick={exportClients} style={secondaryButton}>Export client scores CSV</button>
+                            </span>
+                        </div>
+                        <div style={{ fontSize: 12, ...muted, display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap", padding: "16px 12px 32px" }}>
+                            <span>Colours:</span>
+                            <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Dot tier="green" />Green {SYS_GREEN} and up</span>
+                            <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Dot tier="yellow" />Yellow {SYS_RED} to {SYS_GREEN - 1}</span>
+                            <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Dot tier="red" />Red below {SYS_RED}</span>
+                            <span>Cancer Score: green from {CANCER_CLASSIFICATIONS[0].min}, red below {CANCER_CLASSIFICATIONS[1].min}.</span>
                         </div>
 
                         <div style={{ overflowX: "auto" }}>
                             <div style={{ minWidth: 260 + compare.length * 344 }}>
-                                {/* Column headers: the one rule on the page sits under this row. */}
-                                <div style={{ display: "grid", gridTemplateColumns: colTemplate, columnGap: 24, padding: "0 12px 12px", borderBottom: `1px solid ${MY.rule}` }}>
+                                <div style={{ display: "grid", gridTemplateColumns: colTemplate, columnGap: 24, padding: "0 12px" }}>
                                     <div style={{ ...eyebrow, alignSelf: "end" }}>Score</div>
                                     {compare.map((v, i) => (
                                         <div key={v.uid}>
