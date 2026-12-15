@@ -22,6 +22,11 @@
             font-family: 'Nunito', 'Trebuchet MS', 'Segoe UI', sans-serif;
             background: #F6FCFF;
         }
+
+        /* Top bar: drop the wordmark text on narrower laptop screens to make room for the controls. */
+        @media (max-width: 1280px) {
+            .wb-title { display: none; }
+        }
     </style>
 </head>
 
